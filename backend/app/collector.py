@@ -5,6 +5,7 @@ import hashlib
 import json
 import logging
 import math
+import os
 import sqlite3
 import time
 import warnings
@@ -14,6 +15,7 @@ from pathlib import Path
 from .database import import_events, initialize_database
 from .parser import parse_events
 from .runtime import default_database
+from .instance_lock import collector_lock
 from .linux_database import initialize_linux_database, import_linux_events
 from scripts.linux.journal_common import parse_batch as parse_linux_batch
 
@@ -168,8 +170,10 @@ def main(argv: list[str] | None = None) -> int:
                 raise ValueError("--linux-subdir must be an existing subdirectory inside --input-dir")
             sources.append((linux_dir, "linux"))
         db.parent.mkdir(parents=True, exist_ok=True)
-        LOG.info("Input=%s database/checkpoints=%s", input_dir, db)
-        with closing(sqlite3.connect(db)) as connection:
+        LOG.info("PID=%s interval=%ss database/checkpoints=%s sources=%s", os.getpid(),
+                 args.interval, db, [(source, str(path)) for path, source in sources])
+        with collector_lock(db) as lock, closing(sqlite3.connect(db, timeout=10)) as connection:
+            LOG.info("Collector instance lock acquired: %s", lock)
             initialize_collector(connection)
             if args.linux_subdir is not None:
                 initialize_linux_database(connection)

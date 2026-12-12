@@ -41,6 +41,7 @@ journal-*.json
 *checkpoint*.json.*
 *checkpoint*.lock
 *checkpoint*.lock.*
+*.collector.lock
 *manifest*.json
 
 # Credentials, keys, private settings and environment files
