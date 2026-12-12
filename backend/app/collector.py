@@ -106,18 +106,18 @@ def scan_once(connection: sqlite3.Connection, input_dir: Path,
                 continue
             encoding = "utf-16" if raw.startswith((b"\xff\xfe", b"\xfe\xff")) else "utf-8-sig"
             data = json.loads(raw.decode(encoding))
-            if source == "linux":
-                events = parse_linux_batch(data)
-            else:
-                objects = data if isinstance(data, list) else [data]
-                if any(isinstance(item, dict) and ("__CURSOR" in item or
-                       item.get("event_source") == "linux_journal") for item in objects):
-                    raise ValueError("Linux journal data is not accepted in the Windows input directory")
-                with warnings.catch_warnings(record=True) as notices:
-                    warnings.simplefilter("always", RuntimeWarning)
+            with warnings.catch_warnings(record=True) as notices:
+                warnings.simplefilter("always", RuntimeWarning)
+                if source == "linux":
+                    events = parse_linux_batch(data)
+                else:
+                    objects = data if isinstance(data, list) else [data]
+                    if any(isinstance(item, dict) and ("__CURSOR" in item or
+                           item.get("event_source") == "linux_journal") for item in objects):
+                        raise ValueError("Linux journal data is not accepted in the Windows input directory")
                     events = parse_events(data)
-                for notice in notices:
-                    LOG.warning("%s: %s", path, notice.message)
+            for notice in notices:
+                LOG.warning("%s: %s", path, notice.message)
             for index, event in enumerate(events):
                 event_warnings = event["Warnings"] if source == "windows" else event["warnings"]
                 if event_warnings:
@@ -172,8 +172,20 @@ def main(argv: list[str] | None = None) -> int:
         db.parent.mkdir(parents=True, exist_ok=True)
         LOG.info("PID=%s interval=%ss database/checkpoints=%s sources=%s", os.getpid(),
                  args.interval, db, [(source, str(path)) for path, source in sources])
-        with collector_lock(db) as lock, closing(sqlite3.connect(db, timeout=10)) as connection:
+        location = db.as_uri() + "?mode=rw" if args.require_existing_db else db
+        with collector_lock(db) as lock, closing(sqlite3.connect(
+                location, uri=args.require_existing_db, timeout=10)) as connection:
             LOG.info("Collector instance lock acquired: %s", lock)
+            if args.require_existing_db:
+                required = {"events", "collector_batches"}
+                if args.linux_subdir is not None:
+                    required.update(("linux_events", "linux_collector_batches"))
+                tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+                if not required.issubset(tables):
+                    raise ValueError("Existing database lacks required event/checkpoint tables; "
+                                     "refusing initialization during production restart")
+                if connection.execute("PRAGMA quick_check").fetchall() != [("ok",)]:
+                    raise ValueError("Database quick_check failed; preserve database and investigate")
             initialize_collector(connection)
             if args.linux_subdir is not None:
                 initialize_linux_database(connection)

@@ -5,7 +5,7 @@ import os
 import sqlite3
 import tempfile
 import unittest
-from contextlib import redirect_stdout, redirect_stderr
+from contextlib import closing, redirect_stdout, redirect_stderr
 from pathlib import Path
 from unittest.mock import patch
 
@@ -26,6 +26,8 @@ class RuntimePathTests(unittest.TestCase):
             incoming.mkdir()
             with patch.object(runtime, "DEFAULT_DATABASE", default), redirect_stdout(io.StringIO()):
                 self.assertEqual(database.main(["init"]), 0)
+                with closing(sqlite3.connect(default)) as connection:
+                    collector.initialize_collector(connection)
                 with patch.object(collector, "scan_once", return_value={"errors": 0}) as scan:
                     self.assertEqual(collector.main(["--input-dir", str(incoming), "--once",
                                                      "--require-existing-db"]), 0)
@@ -71,3 +73,30 @@ class RuntimePathTests(unittest.TestCase):
             with redirect_stderr(io.StringIO()):
                 self.assertEqual(database.main(["--db", str(missing), "count"]), 1)
             self.assertFalse(missing.exists())
+
+    def test_existing_empty_store_cannot_establish_new_production_checkpoints(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            incoming = root / "incoming"
+            incoming.mkdir()
+            db = root / "empty.db"
+            db.touch()
+            with self.assertLogs(collector.LOG, level="ERROR"):
+                self.assertEqual(collector.main(["--input-dir", str(incoming), "--db", str(db),
+                                                 "--require-existing-db", "--once"]), 1)
+            with closing(sqlite3.connect(db)) as connection:
+                self.assertEqual(connection.execute("SELECT name FROM sqlite_master").fetchall(), [])
+
+    def test_linux_production_restart_requires_existing_linux_checkpoint_table(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            incoming = root / "incoming"
+            (incoming / "kali").mkdir(parents=True)
+            db = root / "windows.db"
+            with closing(sqlite3.connect(db)) as connection:
+                collector.initialize_collector(connection)
+            with self.assertLogs(collector.LOG, level="ERROR"):
+                self.assertEqual(collector.main(["--input-dir", str(incoming), "--linux-subdir", "kali",
+                                                 "--db", str(db), "--require-existing-db", "--once"]), 1)
+            with closing(sqlite3.connect(db)) as connection:
+                self.assertIsNone(connection.execute("SELECT name FROM sqlite_master WHERE name='linux_events'").fetchone())
