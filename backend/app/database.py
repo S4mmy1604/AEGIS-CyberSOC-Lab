@@ -185,8 +185,11 @@ def recent_events(connection: sqlite3.Connection, limit: int = 10) -> list[dict]
 
 
 def main(argv: list[str] | None = None) -> int:
+    from .runtime import default_database
+
     cli = argparse.ArgumentParser(description="AEGIS local SQLite event storage")
-    cli.add_argument("--db", type=Path, default=Path("data/aegis.db"))
+    cli.add_argument("--db", type=Path, default=default_database(),
+                     help="Default: C:/AEGIS-Runtime/aegis.db; override explicitly for review stores")
     commands = cli.add_subparsers(dest="command", required=True)
     commands.add_parser("init", help="Create the events table")
     importer = commands.add_parser("import", help="Import normalized JSON atomically")
@@ -204,7 +207,11 @@ def main(argv: list[str] | None = None) -> int:
             raise ValueError("Database and input paths must be different")
         if args.command in ("count", "recent", "backfill-computer") and not args.db.is_file():
             raise ValueError("Database does not exist; run init or import first")
-        with closing(sqlite3.connect(args.db)) as connection:
+        if args.command in ("init", "import"):
+            args.db.parent.mkdir(parents=True, exist_ok=True)
+        read_only = args.command in ("count", "recent")
+        location = args.db.resolve().as_uri() + "?mode=ro" if read_only else args.db
+        with closing(sqlite3.connect(location, uri=read_only)) as connection:
             if args.command in ("init", "import"):
                 initialize_database(connection)
             if args.command == "init":

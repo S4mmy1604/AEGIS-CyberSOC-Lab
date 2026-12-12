@@ -2,10 +2,27 @@
 
 import json
 import re
+import warnings
 from datetime import datetime, timedelta, timezone
 
 
 FILTER_VERSION = 1
+
+# Recognize PAM operation syntax rather than mentions of PAM as a capability,
+# package or documentation topic. Journal MESSAGE normally omits syslog headers.
+_PAM_MODULE_EVENT = re.compile(
+    r"^\s*pam_[a-z0-9_]+\([^()\s:]+:(?:auth|account|password|session)\)\s*:\s*\S",
+    re.IGNORECASE)
+_PAM_TEXT_EVENT = re.compile(
+    r"^\s*PAM(?:\s*:\s*|\s+)"
+    r"(?:authentication\s+(?:failure|failed|error|success(?:ful)?|succeeded)\b"
+    r"|session\s+(?:opened|closed)\b|account\s+(?:expired|locked|disabled|denied)\b"
+    r"|user\s+(?:unknown|not\s+known)\b|permission\s+denied\b"
+    r"|pam_(?:authenticate|acct_mgmt|setcred|open_session|close_session|chauthtok)\(\)\s*:\s*\S)",
+    re.IGNORECASE)
+_PAM_KEYRING_EVENT = re.compile(
+    r"^\s*gkr-pam:\s*(?:unlocked login keyring|stashed password to try later in open session"
+    r"|unable to locate daemon control file)\b", re.IGNORECASE)
 
 
 def canonical(value):
@@ -38,7 +55,8 @@ def category(record):
     identifiers = {(text(record, key) or "").lower() for key in ("SYSLOG_IDENTIFIER", "_COMM")}
     if identifiers & {"sudo", "sudo-i"}:
         return "sudo"
-    if re.search(r"\bpam_[a-z0-9_]+\(|\bPAM\b", message, re.IGNORECASE):
+    if any(pattern.search(message) for pattern in
+           (_PAM_MODULE_EVENT, _PAM_TEXT_EVENT, _PAM_KEYRING_EVENT)):
         return "pam"
     unit = text(record, "_SYSTEMD_UNIT") or ""
     ssh_source = bool(identifiers & {"sshd", "sshd-session"}) or bool(
@@ -104,4 +122,15 @@ def parse_batch(data):
             type(data.get("filter_version")) is not int or data["filter_version"] != FILTER_VERSION or
             not isinstance(data.get("records"), list)):
         raise ValueError("Expected version-1 linux_journal batch envelope")
-    return [normalize_record(record) for record in data["records"]]
+    events = []
+    for index, record in enumerate(data["records"]):
+        validate_record(record)  # Malformed records still reject the batch.
+        if category(record) is None:
+            # Legacy version-1 batches may contain the old +PAM false positive.
+            # Preserve their raw files, without blocking genuine records or
+            # rewriting any historical event already stored under the old rule.
+            warnings.warn(f"Skipping non-authentication journal record at index {index}",
+                          RuntimeWarning, stacklevel=2)
+            continue
+        events.append(normalize_record(record))
+    return events

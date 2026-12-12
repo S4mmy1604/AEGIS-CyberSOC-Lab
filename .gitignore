@@ -16,6 +16,8 @@ htmlcov/
 /data/
 /runtime/
 /logs/
+/releases/
+/dist/
 *.db
 *.db-*
 *.sqlite
@@ -41,6 +43,7 @@ journal-*.json
 *checkpoint*.json.*
 *checkpoint*.lock
 *checkpoint*.lock.*
+*.collector.lock
 *manifest*.json
 
 # Credentials, keys, private settings and environment files

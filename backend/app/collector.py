@@ -14,6 +14,8 @@ from pathlib import Path
 
 from .database import import_events, initialize_database
 from .parser import parse_events
+from .runtime import default_database
+from .instance_lock import collector_lock
 from .linux_database import initialize_linux_database, import_linux_events
 from scripts.linux.journal_common import parse_batch as parse_linux_batch
 
@@ -104,18 +106,18 @@ def scan_once(connection: sqlite3.Connection, input_dir: Path,
                 continue
             encoding = "utf-16" if raw.startswith((b"\xff\xfe", b"\xfe\xff")) else "utf-8-sig"
             data = json.loads(raw.decode(encoding))
-            if source == "linux":
-                events = parse_linux_batch(data)
-            else:
-                objects = data if isinstance(data, list) else [data]
-                if any(isinstance(item, dict) and ("__CURSOR" in item or
-                       item.get("event_source") == "linux_journal") for item in objects):
-                    raise ValueError("Linux journal data is not accepted in the Windows input directory")
-                with warnings.catch_warnings(record=True) as notices:
-                    warnings.simplefilter("always", RuntimeWarning)
+            with warnings.catch_warnings(record=True) as notices:
+                warnings.simplefilter("always", RuntimeWarning)
+                if source == "linux":
+                    events = parse_linux_batch(data)
+                else:
+                    objects = data if isinstance(data, list) else [data]
+                    if any(isinstance(item, dict) and ("__CURSOR" in item or
+                           item.get("event_source") == "linux_journal") for item in objects):
+                        raise ValueError("Linux journal data is not accepted in the Windows input directory")
                     events = parse_events(data)
-                for notice in notices:
-                    LOG.warning("%s: %s", path, notice.message)
+            for notice in notices:
+                LOG.warning("%s: %s", path, notice.message)
             for index, event in enumerate(events):
                 event_warnings = event["Warnings"] if source == "windows" else event["warnings"]
                 if event_warnings:
@@ -137,18 +139,15 @@ def scan_once(connection: sqlite3.Connection, input_dir: Path,
     return totals
 
 
-def default_database() -> Path:
-    root = Path(os.environ["LOCALAPPDATA"]) if os.environ.get("LOCALAPPDATA") else Path.home() / ".local" / "state"
-    return root / "AEGIS-Lab" / "aegis.db"
-
-
 def main(argv: list[str] | None = None) -> int:
     cli = argparse.ArgumentParser(description="Poll completed PowerShell Sysmon JSON batches on the host")
     cli.add_argument("--input-dir", type=Path, default=Path("C:/AEGIS-Transfer"))
     cli.add_argument("--linux-subdir", type=Path,
                      help="Opt-in journal subdirectory under --input-dir, e.g. kali")
     cli.add_argument("--db", type=Path, default=default_database(),
-                     help="SQLite events and checkpoints (default: local app data outside OneDrive)")
+                     help="SQLite events/checkpoints (default: C:/AEGIS-Runtime/aegis.db)")
+    cli.add_argument("--require-existing-db", action="store_true",
+                     help="Fail rather than create a new store during production restart")
     cli.add_argument("--once", action="store_true", help="Scan once and exit")
     cli.add_argument("--interval", type=float, default=10.0, help="Seconds between scans (default: 10)")
     args = cli.parse_args(argv)
@@ -161,6 +160,8 @@ def main(argv: list[str] | None = None) -> int:
             raise ValueError(f"Input directory does not exist: {input_dir}")
         if db.is_relative_to(input_dir):
             raise ValueError("Database/checkpoints must be outside the incoming evidence directory")
+        if args.require_existing_db and not db.is_file():
+            raise ValueError(f"Required existing database is missing: {db}; refusing a new baseline")
         sources = [(input_dir, "windows")]
         if args.linux_subdir is not None:
             linux_dir = (input_dir / args.linux_subdir).resolve()
@@ -169,8 +170,22 @@ def main(argv: list[str] | None = None) -> int:
                 raise ValueError("--linux-subdir must be an existing subdirectory inside --input-dir")
             sources.append((linux_dir, "linux"))
         db.parent.mkdir(parents=True, exist_ok=True)
-        LOG.info("Input=%s database/checkpoints=%s", input_dir, db)
-        with closing(sqlite3.connect(db)) as connection:
+        LOG.info("PID=%s interval=%ss database/checkpoints=%s sources=%s", os.getpid(),
+                 args.interval, db, [(source, str(path)) for path, source in sources])
+        location = db.as_uri() + "?mode=rw" if args.require_existing_db else db
+        with collector_lock(db) as lock, closing(sqlite3.connect(
+                location, uri=args.require_existing_db, timeout=10)) as connection:
+            LOG.info("Collector instance lock acquired: %s", lock)
+            if args.require_existing_db:
+                required = {"events", "collector_batches"}
+                if args.linux_subdir is not None:
+                    required.update(("linux_events", "linux_collector_batches"))
+                tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+                if not required.issubset(tables):
+                    raise ValueError("Existing database lacks required event/checkpoint tables; "
+                                     "refusing initialization during production restart")
+                if connection.execute("PRAGMA quick_check").fetchall() != [("ok",)]:
+                    raise ValueError("Database quick_check failed; preserve database and investigate")
             initialize_collector(connection)
             if args.linux_subdir is not None:
                 initialize_linux_database(connection)

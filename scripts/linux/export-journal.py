@@ -7,6 +7,7 @@ import hashlib
 import json
 import logging
 import os
+import stat
 import subprocess
 import sys
 import uuid
@@ -69,9 +70,34 @@ def write_new(path, content):
         os.fsync(stream.fileno())
 
 
+def validate_checkpoint_access(path):
+    """Refuse implicit ownership changes; use the established exporter account."""
+    path = Path(path)
+    if path.is_symlink():
+        raise ValueError("Checkpoint must not be a symlink")
+    if path.exists() and os.name == "posix":
+        info = path.stat()
+        if info.st_uid != os.geteuid():
+            raise ValueError("Checkpoint owner differs from effective user; use the established "
+                             "exporter account (sudo for the existing root-owned Kali checkpoint)")
+        if info.st_mode & 0o022:
+            raise ValueError("Checkpoint is group/world writable; review permissions before export")
+
+
 def save_checkpoint(path, state):
+    validate_checkpoint_access(path)
+    previous = path.stat() if path.exists() else None
     temporary = path.with_name(path.name + "." + uuid.uuid4().hex + ".tmp")
-    write_new(temporary, canonical(state))
+    descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(descriptor, "w", encoding="utf-8", newline="\n") as stream:
+        if os.name == "posix" and previous:
+            os.fchmod(stream.fileno(), stat.S_IMODE(previous.st_mode))
+            current = os.fstat(stream.fileno())
+            if (current.st_uid, current.st_gid) != (previous.st_uid, previous.st_gid):
+                os.fchown(stream.fileno(), previous.st_uid, previous.st_gid)
+        stream.write(canonical(state) + "\n")
+        stream.flush()
+        os.fsync(stream.fileno())
     os.replace(temporary, path)  # Only the exporter's own local state is replaced.
     if os.name == "posix":
         descriptor = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
@@ -152,8 +178,11 @@ def diagnose(output_dir, checkpoint, initial_lines=200, batch_size=1000,
 
 
 def export_once(output_dir, checkpoint, initial_lines=200, batch_size=1000,
-                *, reader=read_journal, machine_id=None):
+                *, reader=read_journal, machine_id=None, require_checkpoint=False):
+    validate_checkpoint_access(checkpoint)
     output, checkpoint = Path(output_dir).resolve(), Path(checkpoint).resolve()
+    if require_checkpoint and not checkpoint.is_file():
+        raise ValueError("Required existing checkpoint is missing; refusing a new baseline")
     if not output.is_dir():
         raise ValueError("Export directory is unavailable; mount the shared folder first")
     if checkpoint == output or output in checkpoint.parents:
@@ -211,8 +240,10 @@ def export_once(output_dir, checkpoint, initial_lines=200, batch_size=1000,
 def main(argv=None):
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--output-dir", type=Path, default=Path("/media/sf_AEGIS-Linux"))
-    cli.add_argument("--checkpoint", type=Path,
-                     default=Path.home() / ".local/state/aegis/journal-export.checkpoint.json")
+    cli.add_argument("--checkpoint", type=Path, required=True,
+                     help="Explicit local cursor path; sudo must not select a different home directory")
+    cli.add_argument("--require-checkpoint", action="store_true",
+                     help="Production restart: refuse a missing checkpoint rather than initialize")
     cli.add_argument("--initial-lines", type=int, default=200)
     cli.add_argument("--batch-size", type=int, default=1000)
     cli.add_argument("--diagnose", action="store_true",
@@ -220,10 +251,15 @@ def main(argv=None):
     args = cli.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     try:
+        if args.require_checkpoint and not args.checkpoint.is_file():
+            raise ValueError("Required existing checkpoint is missing; refusing a new baseline")
+        LOG.info("Exporter checkpoint=%s output=%s scope=%s", args.checkpoint.resolve(),
+                 args.output_dir.resolve(), JOURNAL_SCOPE)
         if args.diagnose:
             print(json.dumps(diagnose(args.output_dir, args.checkpoint, args.initial_lines, args.batch_size), indent=2))
             return 0
-        export_once(args.output_dir, args.checkpoint, args.initial_lines, args.batch_size)
+        export_once(args.output_dir, args.checkpoint, args.initial_lines, args.batch_size,
+                    require_checkpoint=args.require_checkpoint)
         return 0
     except (OSError, ValueError, subprocess.SubprocessError) as exc:
         LOG.error("Export failed; preserve evidence/checkpoint and retry after resolving: %s", exc)
