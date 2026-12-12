@@ -290,7 +290,8 @@ class LinuxExporterTests(unittest.TestCase):
             with patch.object(exporter, 'export_once') as publish:
                 with patch.object(exporter, 'save_checkpoint') as save:
                     with patch('sys.stdout'):
-                        self.assertEqual(exporter.main(['--diagnose']), 0)
+                        self.assertEqual(exporter.main(['--diagnose', '--checkpoint',
+                                                        'synthetic-unused-checkpoint.json']), 0)
                     inspect.assert_called_once()
                     publish.assert_not_called()
                     save.assert_not_called()

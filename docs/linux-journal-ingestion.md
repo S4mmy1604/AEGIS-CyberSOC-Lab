@@ -18,56 +18,42 @@ before running it. Existing Windows exporter scheduling is unaffected.
 
 There is no Linux service, timer, cron job or network listener. The exporter is a
 manual one-shot command. Authentication filtering version 1 selects sudo/sudo-i
-identifiers, PAM messages (`pam_...(` or PAM), and authentication/session/connection
+identifiers, anchored PAM module/operation messages (not incidental PAM mentions),
+and authentication/session/connection
 messages from sshd/sshd-session identifiers or SSH units. Ordinary unrelated
 records, including sshd's listening announcement, are excluded. This conservative
 filter is not a detector; other authentication sources and unusual/localized
 message formats can fall outside its scope. Review real samples before widening it.
 
-## First run on Kali
+## Existing Kali deployment (do not establish another baseline)
 
-On the HOST, from the project root, copy the two source files to the existing
-shared directory. These are script files, not evidence batches:
+The verified live scripts are `/media/sf_AEGIS-Linux/export-journal.py` and
+`/media/sf_AEGIS-Linux/journal_common.py`, not older home-directory copies.
+The root-owned cursor is `/home/kali/AEGIS-Lab/journal-checkpoint.json`.
+Use [the consolidated deployment procedure](phase1-acceptance.md) to stage,
+verify and back up a complete script pair before promotion. Never copy individual
+files over the live pair or silently change execution account/checkpoint path.
 
-```powershell
-Copy-Item .\scripts\linux\export-journal.py C:\AEGIS-Transfer\kali\export-journal.py
-Copy-Item .\scripts\linux\journal_common.py C:\AEGIS-Transfer\kali\journal_common.py
-```
-
-Inside Kali, copy them to a local script directory:
-
-```bash
-mkdir -p "$HOME/AEGIS-Lab/scripts"
-cp /media/sf_AEGIS-Linux/export-journal.py "$HOME/AEGIS-Lab/scripts/"
-cp /media/sf_AEGIS-Linux/journal_common.py "$HOME/AEGIS-Lab/scripts/"
-python3 --version
-journalctl --version
-findmnt /media/sf_AEGIS-Linux
-```
-
-Review the scripts. The mount must point to the verified writable VirtualBox
-share, not an unmounted local directory. Use the journal-reading account already
-authorized on Kali; the explicit sudo invocation below reads all accessible local journals
-and keeps its checkpoint on the Kali local disk:
+Read-only diagnosis on KALI-VM:
 
 ```bash
-sudo python3 "$HOME/AEGIS-Lab/scripts/export-journal.py" \
+sudo python3 -B /media/sf_AEGIS-Linux/export-journal.py \
   --output-dir /media/sf_AEGIS-Linux \
-  --checkpoint /var/lib/aegis/journal-export.checkpoint.json \
-  --initial-lines 200 --batch-size 1000
-
-sudo cat /var/lib/aegis/journal-export.checkpoint.json
-find /media/sf_AEGIS-Linux -maxdepth 2 -type f -name 'journal-*.json' -print
+  --checkpoint /home/kali/AEGIS-Lab/journal-checkpoint.json \
+  --require-checkpoint --diagnose
 ```
 
-First run inspects the latest 200 **accessible journal records**, exporting only the
-matching authentication records within that window. It logs that earlier history
-is outside the initial baseline. It does not manufacture events: a batch may have
-zero matches. Increase the initial window before first use if appropriate. Once
-a checkpoint exists, initial-lines is ignored. Later invocations inspect the next
-1000 records oldest-first; manually repeat to drain a backlog. The system's
-journalctl must support `--lines=+N` for bounded oldest-first reads. Errors or
-warnings from journalctl are failures, not an empty successful batch.
+After deployment acceptance, incremental execution uses the same command without
+`--diagnose`, with `--batch-size 1000`. It scans the next oldest-first page,
+including unrelated entries for cursor progress. Repeat manually to drain backlog.
+Keep the existing checkpoint even on exported=0. Never use initial-lines or a new
+cursor to recover missing telemetry.
+
+For an entirely new isolated deployment only, deliberately choose a new local
+checkpoint, omit --require-checkpoint and set --initial-lines 200. The first run
+inspects only that recent window; earlier coverage is unassessed. This is not a
+recovery command for the established Kali installation. The CLI requires an
+explicit --checkpoint and refuses ownership changes or unsafe checkpoint modes.
 
 ## Batch publication, checkpoints and gaps
 
@@ -242,15 +228,15 @@ cursor, or later than the current oldest-first backlog page. Increasing
 mode. Read permission alone does not establish membership in the selected page.
 
 For AEGIS-BUG-006, follow the linked staged-deployment guide rather than replacing
-live files immediately. Only the exporter changed; the common helper remains
-unchanged and must still be alongside it. Use the actual existing checkpoint
+live files immediately. BUG-001 subsequently narrowed the PAM filter; deploy the verified exporter/helper
+pair together as described in the current acceptance guide. Use the actual existing checkpoint
 path and the same account as the working exporter:
 
 ```bash
-python3 "$HOME/AEGIS-Lab/scripts/export-journal.py" \
+sudo python3 -B /media/sf_AEGIS-Linux/export-journal.py \
   --output-dir /media/sf_AEGIS-Linux \
-  --checkpoint /var/lib/aegis/journal-export.checkpoint.json \
-  --diagnose
+  --checkpoint /home/kali/AEGIS-Lab/journal-checkpoint.json \
+  --require-checkpoint --diagnose
 ```
 
 If that checkpoint is accessible only to root, use the same sudo invocation used
@@ -260,7 +246,7 @@ separately probes the latest 20 `_COMM=sudo` records from the accessible journal
 prints counts/categories/source-field matches only. It never creates directories,
 lock files or batches, and never writes/rewinds a checkpoint. A missing checkpoint
 remains missing. Normal export now also logs classification counts and explains
-zero-match pages. Filter version 1 and inclusion semantics have not changed.
+zero-match pages. Filter version remains 1; BUG-001 corrects PAM false positives within that protocol.
 
 Compare these READ-ONLY commands as the ordinary Kali account to check scope:
 
