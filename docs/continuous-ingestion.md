@@ -1,4 +1,9 @@
-# Move runtime state, then prepare continuous ingestion
+# Historical migration procedure and continuous ingestion
+
+**Migration is complete.** The active database is `C:\AEGIS-Runtime\aegis.db`.
+The 42-event counts below describe the original migration, not current state.
+Do not repeat migration or roll back to the stale OneDrive store. Current
+operation: [Phase 1 acceptance](phase1-acceptance.md).
 
 There are two machines. Run Python/collector commands on the **host**. Run
 exporter/Task Scheduler commands inside the **Windows VM**. This guide does not
@@ -98,7 +103,8 @@ python -c "import sqlite3; c=sqlite3.connect('file:C:/AEGIS-Runtime/aegis.db?mod
 
 Check logs for inserted/duplicate/skipped counts and errors, Computer identities
 in recent rows, integrity `ok`, and checkpoint growth as new batches arrive.
-The collector's default path has not changed: always pass the explicit --db above.
+Both host CLIs now default to C:\AEGIS-Runtime\aegis.db; production restarts
+should still pass explicit --db and --require-existing-db.
 Mutable databases and checkpoints now reside outside OneDrive/version control.
 
 ## 4. Prepare the exporter task INSIDE the Windows VM

@@ -26,7 +26,8 @@ python -m backend.app.database count
 python -m backend.app.database recent --limit 5
 ```
 
-The default database is `data/aegis.db`; its parent directory must exist.
+The database CLI and collector default to `C:\AEGIS-Runtime\aegis.db`.
+Init/import create missing parent directories; no existing database is migrated.
 Use `--db PATH` before the subcommand to choose another database. `import`
 creates the schema if needed and defaults to `data/processed/sysmon_normalized.json`.
 `count` and `recent` require an existing initialized database.
@@ -96,7 +97,7 @@ python -m backend.app.collector --input-dir "C:\AEGIS-Transfer" --db "$env:LOCAL
 ```
 
 The collector defaults to `C:\AEGIS-Transfer`, a ten-second polling interval,
-and `%LOCALAPPDATA%\AEGIS-Lab\aegis.db` for events and checkpoints. It creates
+and `C:\AEGIS-Runtime\aegis.db` for events and checkpoints. It creates
 the database parent directory if needed. The smoke-test database is separate
 from the existing `data/aegis.db`; no existing events are moved or reset.
 To use the existing store explicitly, pass `--db data/aegis.db` (inside OneDrive).
