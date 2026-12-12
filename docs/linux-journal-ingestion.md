@@ -1,8 +1,10 @@
 # Phase 1 Linux journal export and controlled host ingestion
 
-This feature is additive and opt-in. No genuine journal, transfer evidence or
-active database was accessed by the implementation/tests. Review this workflow
-before running it. Existing Windows exporter scheduling is unaffected.
+Both sources are already enabled in the existing runtime pipeline. Current
+deployment/cutover commands are in [Phase 1 acceptance](phase1-acceptance.md);
+the older review-database and initial-schema examples below are reference only.
+Do not repeat initial setup or migrate the active store. Automated tests use
+isolated synthetic fixtures. Windows exporter scheduling is unaffected.
 
 ## Files and source isolation
 

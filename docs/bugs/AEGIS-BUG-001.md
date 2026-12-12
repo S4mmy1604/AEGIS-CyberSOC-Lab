@@ -1,10 +1,12 @@
 # AEGIS-BUG-001: overly broad PAM classification
 
-**Status: implemented and regression-tested; pending live deployment review.**
+**Status: implemented and regression-tested; live acceptance pending.**
 
 Branch: `fix/AEGIS-BUG-001-pam-classification`, based on the verified local
 baseline `73599fb`. No live records, checkpoint files or Kali scripts were
-changed. This work does not merge to main or close the live-validation gate.
+changed. This correction is included in the Phase 1 develop integration; main remains unchanged.
+The live-validation gate remains open. On 13 December the shared-folder helper
+still matched the pre-fix version, so deployment is not assumed.
 
 ## Problem and root cause
 
@@ -100,102 +102,26 @@ fingerprints, legacy mixed batches, historical-row preservation and BUG-006
 checkpoint continuity. All databases, journal records and checkpoints used by
 tests are synthetic and isolated in memory or temporary directories.
 
-## Deployment instructions - not executed
+## Consolidated deployment, rollback and closure
 
-The confirmed Kali live exporter is `/media/sf_AEGIS-Linux/export-journal.py`.
-It imports `/media/sf_AEGIS-Linux/journal_common.py`. The deployed checkpoint is
-`/home/kali/AEGIS-Lab/journal-checkpoint.json`; preserve its root ownership.
-This correction deploys the helper only, not the exporter or checkpoint.
+The Phase 1 sprint supersedes the earlier helper-only candidate procedure with a
+verified exporter/helper pair release. Use the complete per-machine blocks and
+rollback commands in [Phase 1 acceptance](../phase1-acceptance.md). Live scripts
+remain `/media/sf_AEGIS-Linux/export-journal.py` and the adjacent helper; the
+root-owned cursor remains `/home/kali/AEGIS-Lab/journal-checkpoint.json`.
+Do not use an older home copy or reset the cursor. The release manager backs up
+scripts, performs synthetic probes plus real read-only exact-anchor diagnostics,
+locks promotion and verifies checkpoint bytes/ownership/mode remain unchanged.
 
-The currently running host collector keeps its already imported module in
-memory; source edits do not hot-reload it. It was not stopped or restarted.
-Producer-side correction can prevent new false-positive publication while the
-existing consumer continues accepting genuine events. Activating the new host
-consumer's legacy-batch skip behavior requires a later, separately approved
-collector restart. Do not perform that restart as part of this implementation.
+The original bug-fix commit is `0dfc66313aecba3bb011f3fecae1ff9b35063655`.
+The sprint's complete suite passes 170 tests (128 prior + 42 sprint additions),
+with zero failures/errors/skips. See [the completion report](../phase1-completion.md).
+No event fingerprint, filter_version=1 or all-accessible scope transition changes.
+Historical false-positive rows remain untouched. No automatic replay recovers
+pre-cursor omissions; their coverage remains unassessed.
 
-**LAPTOP, after separate deployment approval:**
-
-```powershell
-$candidate = 'C:\AEGIS-Transfer\kali\journal_common-bug001.py'
-if (Test-Path -LiteralPath $candidate) { throw 'Candidate exists; review before replacing it.' }
-Copy-Item .\scripts\linux\journal_common.py $candidate
-Get-FileHash .\scripts\linux\journal_common.py,$candidate -Algorithm SHA256
-```
-
-**KALI-VM, after approval:** run step by step and stop on any error. First ensure
-no exporter invocation is active. Retain the printed local backup directory.
-
-```bash
-pgrep -af '[p]ython[^ ]* .*export-journal[^ ]*\.py'
-```
-
-Proceed only when no exporter is running. The following block locks the existing
-checkpoint, stages a helper with the deployed exporter for read-only diagnosis,
-then replaces only the helper after continuity and checkpoint-preservation checks:
-
-```bash
-sudo bash -se <<'AEGIS_BUG001'
-set -euo pipefail
-share=/media/sf_AEGIS-Linux
-checkpoint=/home/kali/AEGIS-Lab/journal-checkpoint.json
-live="$share/journal_common.py"
-candidate="$share/journal_common-bug001.py"
-test -f "$checkpoint"
-mountpoint -q "$share"
-exec 9>>"$checkpoint.lock"
-flock -n 9
-review=$(mktemp -d /home/kali/AEGIS-Lab/BUG001-review.XXXXXX)
-echo "Source backup: $review/journal_common.pre-BUG001.py"
-cp "$live" "$review/journal_common.pre-BUG001.py"
-cmp -s "$live" "$review/journal_common.pre-BUG001.py"
-cp "$candidate" "$review/journal_common.py"
-cp "$share/export-journal.py" "$review/export-journal.py"
-cmp -s "$candidate" "$review/journal_common.py"
-before=$(sha256sum "$checkpoint")
-python3 -B "$review/export-journal.py" --checkpoint "$checkpoint" \
-  --output-dir "$share" --batch-size 1000 --diagnose
-test "$before" = "$(sha256sum "$checkpoint")"
-staged=$(mktemp "$share/.journal_common.BUG001.XXXXXX")
-cp "$candidate" "$staged"
-cmp -s "$candidate" "$staged"
-mv -T "$staged" "$live"
-cmp -s "$candidate" "$live"
-test "$before" = "$(sha256sum "$checkpoint")"
-echo 'Helper deployed; checkpoint unchanged; no events exported.'
-AEGIS_BUG001
-```
-
-Review deployment hashes against the LAPTOP candidate before promotion. The
-read-only candidate diagnosis must pass; never edit an anchor hash to bypass it.
-This document does not authorize or execute a live incremental export.
-
-## Rollback instructions
-
-If a separately approved helper deployment needs rollback, first ensure no
-exporter is active and retain the current checkpoint. Replace only the helper
-from the printed source-backup directory; substitute its actual path below:
-
-```bash
-backup=/home/kali/AEGIS-Lab/BUG001-review.REPLACE_WITH_PRINTED_SUFFIX/journal_common.pre-BUG001.py
-sudo bash -se -- "$backup" <<'AEGIS_BUG001_ROLLBACK'
-set -euo pipefail
-share=/media/sf_AEGIS-Linux
-checkpoint=/home/kali/AEGIS-Lab/journal-checkpoint.json
-test -f "$1"
-test -f "$checkpoint"
-exec 9>>"$checkpoint.lock"
-flock -n 9
-before=$(sha256sum "$checkpoint")
-staged=$(mktemp "$share/.journal_common.rollback.XXXXXX")
-cp "$1" "$staged"
-mv -T "$staged" "$share/journal_common.py"
-cmp -s "$1" "$share/journal_common.py"
-test "$before" = "$(sha256sum "$checkpoint")"
-AEGIS_BUG001_ROLLBACK
-```
-
-Restoring the old helper restores its over-broad classification, not a historical
-database state. Do not roll back the BUG-006 exporter, restore old checkpoints,
-delete historical false positives, re-import historical batches or change stored
-fingerprints. Any host consumer rollback/restart requires separate approval.
+Closure requires matching deployed hashes, unchanged deployment cursor, real
+read-only continuity checks, explicit +PAM rejection with genuine PAM/sudo/SSH
+preservation, controlled host cutover, successful new-event correlation and final
+integrity/duplicate checks. Record actual live evidence before marking CLOSED.
+Rollback restores code only and preserves the latest cursor and database rows.

@@ -1,130 +1,101 @@
 # CyberSOC: AEGIS Lab
 
-Python 3.12 standard library tools. Run commands from the project root.
+Phase 1 file-based security telemetry ingestion using Python 3.12 standard library
+and Windows PowerShell 5.1. Genuine Sysmon process events and Kali journal
+SSH/sudo/PAM records use separate normalization, tables and batch checkpoints.
 
-For opt-in Kali journal authentication export and a separate review-database test,
-see [Linux journal ingestion](docs/linux-journal-ingestion.md).
+Start with [the Phase 1 engineering report](docs/phase1-completion.md),
+[consolidated deployment, rollback and acceptance](docs/phase1-acceptance.md),
+and the [Phase 2 roadmap (not started)](docs/phase2-roadmap.md).
+Engineering regression tests pass; live acceptance of the latest sprint is pending.
 
-For migration to `C:\AEGIS-Runtime`, host collector cutover/rollback and a disabled
-VM exporter task configuration, follow [the continuous-ingestion guide](docs/continuous-ingestion.md).
+## Existing runtime paths
 
-For the manual Windows PowerShell 5.1 VM exporter, see
-[the exporter copy, execution and verification workflow](scripts/windows/README.md).
+| Component | Established path |
+|---|---|
+| Host database, Windows and Linux batch checkpoints | `C:\AEGIS-Runtime\aegis.db` |
+| Windows incoming batches | `C:\AEGIS-Transfer` |
+| Linux incoming batches / host share | `C:\AEGIS-Transfer\kali` |
+| Live Kali exporter/helper | `/media/sf_AEGIS-Linux/export-journal.py`, adjacent `journal_common.py` |
+| Kali local journal checkpoint | `/home/kali/AEGIS-Lab/journal-checkpoint.json` (root-owned) |
+| Windows exporter | `C:\AEGIS-Lab\scripts\export-sysmon.ps1` |
+| Windows local checkpoint | Existing `-CheckpointPath` in disabled `AEGIS-Sysmon-Exporter` task action |
 
-Normalize PowerShell Sysmon JSON (existing parser CLI):
+Both host CLIs default to the runtime database above; explicit --db overrides are
+supported for isolated review stores. No command migrates the old OneDrive copy
+implicitly. Do not use `data/aegis.db` as the active database or restore stale state.
 
-```powershell
-python -m backend.app.main data/raw/aegis-events.json data/processed/sysmon_normalized.json
-```
+## Tests and read-only diagnostics (LAPTOP)
 
-Store normalized events locally:
-
-```powershell
-python -m backend.app.database init
-python -m backend.app.database import data/processed/sysmon_normalized.json
-python -m backend.app.database count
-python -m backend.app.database recent --limit 5
-```
-
-The database CLI and collector default to `C:\AEGIS-Runtime\aegis.db`.
-Init/import create missing parent directories; no existing database is migrated.
-Use `--db PATH` before the subcommand to choose another database. `import`
-creates the schema if needed and defaults to `data/processed/sysmon_normalized.json`.
-`count` and `recent` require an existing initialized database.
-
-Storage maps `EventId`, `Image`, `CommandLine`, `ParentImage`, `ProcessGuid`,
-`ProcessId`, `User` and `Message` to their corresponding database columns.
-`timestamp_utc` uses `UtcTime`, falling back to `TimeCreated`; missing values
-remain null. `computer` is null unless the normalized record supplies `Computer`.
-`ingested_at_utc` records import time, not event time. `source_json` retains the
-complete normalized record, including both timestamps and parser warnings.
-
-Each import is one transaction. Invalid records reject and roll back the batch.
-EventId must be integer 1; optional text fields must be strings or null, and
-ProcessId must be a nonnegative SQLite integer or null. Duplicate events are
-skipped using a UNIQUE SHA-256 fingerprint of canonical source JSON, excluding
-only the parser-generated `Warnings` field. Key order and ingestion time do not
-affect fingerprints. Changed source content is a distinct event. Source JSON
-files are opened for reading only. Database files and SQLite sidecars are ignored.
-
-Endpoint identity repair for previously imported events:
+Run from the project root with the existing virtual environment:
 
 ```powershell
-# Preserve the old normalized file; regenerate into a new file from raw evidence.
-python -m backend.app.main data/raw/aegis-events.json data/processed/sysmon_with_computer.json
-# Preview only: no rows are changed.
-python -m backend.app.database backfill-computer data/processed/sysmon_with_computer.json
-# Explicitly apply the reviewed updates.
-python -m backend.app.database backfill-computer data/processed/sysmon_with_computer.json --apply
-python -m backend.app.database count
-# Subsequent imports use the enriched file and should be duplicates.
-python -m backend.app.database import data/processed/sysmon_with_computer.json
+.\.venv\Scripts\python.exe -B -m unittest discover -s backend/tests -v
+.\.venv\Scripts\python.exe -B -m backend.app.status --db C:\AEGIS-Runtime\aegis.db
+.\.venv\Scripts\python.exe -B -m backend.app.database --db C:\AEGIS-Runtime\aegis.db count
+.\.venv\Scripts\python.exe -B -m backend.app.database --db C:\AEGIS-Runtime\aegis.db recent --limit 5
 ```
 
-The parser preserves the top-level `Computer` string exactly; absent/null values
-remain null and malformed non-string values produce null with a warning. It does
-not infer the endpoint from the message, username or local hostname.
+170 tests use isolated stores/checkpoints and clearly synthetic fixtures. Status
+reads integrity, both sources' counts, checkpoint counts and duplicate groups in
+one read-only transaction. Database count/recent are Windows-only read queries.
+No automated test modifies live evidence, VM settings or scheduled tasks.
 
-Use `backfill-computer` before importing reparsed events into an existing database:
-adding Computer changes the event fingerprint, so ordinary import alone would
-create additional records. Backfill matches the complete normalized source apart
-from Computer and parser warnings. It updates only null legacy identities, their
-stored source JSON and fingerprints, preserving row IDs, messages, ingestion
-times and event count. It never inserts or deletes rows. Conflicting fingerprints
-or ambiguous endpoint matches abort the whole transaction; unmatched rows remain
-unchanged. Preview reports matched/updated counts; updated is zero without
-`--apply`. Review that matched count before applying. Do not re-import the old
-identity-free file after repair, since it has the old fingerprints.
+## Host collector
 
-Run all tests (synthetic fixtures and temporary databases):
+Only after the existing collector exited and controlled deployment is ready:
 
 ```powershell
-python -m unittest discover -s backend/tests -v
+.\.venv\Scripts\python.exe -B -m backend.app.collector --input-dir C:\AEGIS-Transfer --linux-subdir kali --db C:\AEGIS-Runtime\aegis.db --require-existing-db --interval 10
 ```
 
-File collector (Windows host, manually started):
+Ctrl+C in that console stops cleanly; restart with the identical command. No
+automatic startup occurs. --once scans once; use a separate explicit review DB
+for first-use experiments, omitting --require-existing-db only for intentional
+creation. Production restarts require existing event/checkpoint tables and pass
+quick_check. Every new collector holds an OS lock next to the resolved database;
+leave the persistent lock file in place. A pre-lock process must be stopped
+manually before first cutover. Do not run competing collectors against one store.
+
+Producers publish unique completed JSON via .tmp then same-directory rename.
+The collector retains all input, ignores incomplete/changing files, imports
+transactions, logs errors for retry and checkpoints successful source path/hash
+pairs inside SQLite. Linux scanning includes only the configured subdirectory and
+journal-* batch directories; it does not interpret Linux records as Sysmon.
+Existing Windows event fingerprints and Linux endpoint/boot/cursor identities are
+unchanged. Replayed events deduplicate without resetting checkpoints.
+
+## Parser and isolated storage workflows
+
+The established parser CLI remains unchanged. For a deliberately isolated store:
 
 ```powershell
-# One-time smoke test into a separate database outside OneDrive.
-python -m backend.app.collector --input-dir "C:\AEGIS-Transfer" --db "$env:LOCALAPPDATA\AEGIS-Lab\collector-smoke.db" --once
-python -m backend.app.database --db "$env:LOCALAPPDATA\AEGIS-Lab\collector-smoke.db" count
-python -m backend.app.database --db "$env:LOCALAPPDATA\AEGIS-Lab\collector-smoke.db" recent --limit 5
-# Repeat: unchanged batches should be logged as checkpointed/skipped.
-python -m backend.app.collector --input-dir "C:\AEGIS-Transfer" --db "$env:LOCALAPPDATA\AEGIS-Lab\collector-smoke.db" --once
-
-# Continuous polling of the same store; stop with Ctrl+C.
-python -m backend.app.collector --input-dir "C:\AEGIS-Transfer" --db "$env:LOCALAPPDATA\AEGIS-Lab\collector-smoke.db" --interval 10
+.\.venv\Scripts\python.exe -B -m backend.app.main INPUT.json OUTPUT.json
+.\.venv\Scripts\python.exe -B -m backend.app.database --db C:\AEGIS-Runtime\review.db init
+.\.venv\Scripts\python.exe -B -m backend.app.database --db C:\AEGIS-Runtime\review.db import OUTPUT.json
 ```
 
-The collector defaults to `C:\AEGIS-Transfer`, a ten-second polling interval,
-and `C:\AEGIS-Runtime\aegis.db` for events and checkpoints. It creates
-the database parent directory if needed. The smoke-test database is separate
-from the existing `data/aegis.db`; no existing events are moved or reset.
-To use the existing store explicitly, pass `--db data/aegis.db` (inside OneDrive).
-No collector runs until you invoke it.
+Replace INPUT/OUTPUT placeholders with reviewed paths; never overwrite raw input.
+The parser accepts PowerShell EventID/EventId/Id=1, preserves Computer and original
+Message, normalizes timestamps and warns about malformed/missing fields. Missing
+or unsupported event IDs are not invented as process events. Storage preserves
+nullable source fields and original normalized JSON. Invalid imports roll back.
 
-Producer contract: on the VM export into a uniquely named `*.tmp` file under
-`\\VBOXSVR\AEGIS-Transfer`, close it completely, then rename it to a unique
-`*.json` name in that same directory. Publish each completed batch once; do not
-append to published files. The collector ignores `.tmp`, checks JSON file size,
-mtime and identity over a one-second settling window and again after reading,
-then parses the stable snapshot. Stability checks alone cannot prove a paused
-writer is complete: use the rename protocol. Scanning covers only the immediate
-directory. Incoming evidence is never renamed, overwritten or deleted.
+Historical endpoint repair exists as `database backfill-computer INPUT.json`
+(dry-run; --apply is an explicit write). It is not part of current deployment:
+adding Computer changes source fingerprints, so do not re-import old normalized
+files into production as a repair. No historical rows are changed by this sprint.
 
-The existing parser handles raw PowerShell arrays/single events, BOM-marked
-UTF-16 and UTF-8 exports, and retains Computer, timestamps and original messages.
-Parser warnings and rejected event IDs are logged. Successful batches (including
-empty batches or batches with explicitly skipped unsupported IDs) are checkpointed
-in `collector_batches` in the selected database using absolute path plus content
-SHA-256. Changed content is reconsidered; different files with overlapping events
-use the existing event fingerprints to prevent duplicate storage.
+## Operational references
 
-Checkpoints are committed only after successful transactional event imports.
-Interruption between commits can replay a batch, but event deduplication makes
-this safe. Invalid JSON, read failures and import/checkpoint errors are logged and
-retried on subsequent scans; sources are retained. A once-only scan exits with
-code 1 on errors, otherwise 0 (deferred changing files are logged as skipped).
-Continuous polling logs errors and keeps polling; Ctrl+C closes the connection
-and exits cleanly. SQLite and checkpoint state stay in the ignored database,
-with no separate manifest to sync or version. Use one collector per database.
+- [Linux journal schema, filtering, publication and gaps](docs/linux-journal-ingestion.md).
+- [Windows exporter and disabled task preparation](scripts/windows/README.md).
+- [Historical runtime migration reference](docs/continuous-ingestion.md): already completed.
+- [Git and evidence handling](docs/version-control.md).
+- [PAM correction](docs/bugs/AEGIS-BUG-001.md), [runtime paths](docs/bugs/AEGIS-BUG-002.md),
+  [collector locking](docs/bugs/AEGIS-BUG-003.md), [Linux permissions](docs/bugs/AEGIS-BUG-004.md),
+  [deployment consistency](docs/bugs/AEGIS-BUG-005.md), [closed scope correction](docs/bugs/AEGIS-BUG-006.md).
+
+Databases/sidecars, checkpoints, private raw logs, credentials, backups and original
+screenshots remain outside Git. No packages, network listeners, detections,
+alerts, dashboard or Phase 2 services are introduced here. Nothing is published.
