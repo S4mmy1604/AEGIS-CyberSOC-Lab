@@ -16,6 +16,8 @@ htmlcov/
 /data/
 /runtime/
 /logs/
+/releases/
+/dist/
 *.db
 *.db-*
 *.sqlite
