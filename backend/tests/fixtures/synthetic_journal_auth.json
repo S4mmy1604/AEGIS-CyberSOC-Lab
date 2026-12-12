@@ -1,0 +1,106 @@
+{
+  "fixture_notice": "SYNTHETIC TEST DATA ONLY. Realistic journalctl -o json shapes; no captured host evidence.",
+  "cases": [
+    {
+      "name": "sudo command with _COMM only and session scope",
+      "expected_category": "sudo",
+      "record": {
+        "__CURSOR": "s=11111111111111111111111111111111;i=101;b=22222222222222222222222222222222;m=123456;t=60dd710212000;x=3333333333333333",
+        "__REALTIME_TIMESTAMP": "1704067200000000",
+        "__MONOTONIC_TIMESTAMP": "123456",
+        "_BOOT_ID": "22222222222222222222222222222222",
+        "_MACHINE_ID": "11111111111111111111111111111111",
+        "_HOSTNAME": "synthetic-kali",
+        "_COMM": "sudo",
+        "_EXE": "/usr/bin/sudo",
+        "_UID": "1000",
+        "_SYSTEMD_UNIT": "session-2.scope",
+        "_TRANSPORT": "syslog",
+        "MESSAGE": "synthetic-user : TTY=pts/0 ; PWD=/home/synthetic-user ; USER=root ; COMMAND=/usr/bin/journalctl _COMM=sudo"
+      }
+    },
+    {
+      "name": "sudo PAM session with syslog identifier only",
+      "expected_category": "sudo",
+      "record": {
+        "__CURSOR": "synthetic-sudo-pam-session",
+        "__REALTIME_TIMESTAMP": "1704067201000000",
+        "_HOSTNAME": "synthetic-kali",
+        "SYSLOG_IDENTIFIER": "sudo",
+        "MESSAGE": "pam_unix(sudo:session): session opened for user root(uid=0) by synthetic-user(uid=1000)"
+      }
+    },
+    {
+      "name": "PAM authentication failure from login",
+      "expected_category": "pam",
+      "record": {
+        "__CURSOR": "synthetic-pam-failure",
+        "__REALTIME_TIMESTAMP": "1704067202000000",
+        "_COMM": "login",
+        "SYSLOG_IDENTIFIER": "login",
+        "MESSAGE": "pam_unix(login:auth): authentication failure; logname= uid=0 euid=0 tty=tty1 ruser= rhost= user=synthetic-user"
+      }
+    },
+    {
+      "name": "SSH auth selected by systemd unit without identifiers",
+      "expected_category": "ssh",
+      "record": {
+        "__CURSOR": "synthetic-ssh-unit",
+        "__REALTIME_TIMESTAMP": "1704067203000000",
+        "_SYSTEMD_UNIT": "ssh.service",
+        "MESSAGE": "Failed password for invalid user synthetic-user from 192.0.2.10 port 54321 ssh2"
+      }
+    },
+    {
+      "name": "SSH authentication via sshd-session comm",
+      "expected_category": "ssh",
+      "record": {
+        "__CURSOR": "synthetic-ssh-session",
+        "_COMM": "sshd-session",
+        "MESSAGE": "Accepted publickey for synthetic-user from 192.0.2.10 port 54321 ssh2: ED25519 SHA256:SYNTHETIC"
+      }
+    },
+    {
+      "name": "SSH PAM session close",
+      "expected_category": "pam",
+      "record": {
+        "__CURSOR": "synthetic-ssh-pam",
+        "SYSLOG_IDENTIFIER": "sshd",
+        "_SYSTEMD_UNIT": "ssh.service",
+        "MESSAGE": "pam_unix(sshd:session): session closed for user synthetic-user"
+      }
+    },
+    {
+      "name": "unrelated kernel message",
+      "expected_category": null,
+      "record": {
+        "__CURSOR": "synthetic-kernel",
+        "_COMM": "kworker/0:1",
+        "SYSLOG_IDENTIFIER": "kernel",
+        "MESSAGE": "SYNTHETIC: interface eth0 link becomes ready"
+      }
+    },
+    {
+      "name": "SSH listening announcement is not authentication",
+      "expected_category": null,
+      "record": {
+        "__CURSOR": "synthetic-listening",
+        "_COMM": "sshd",
+        "SYSLOG_IDENTIFIER": "sshd",
+        "_SYSTEMD_UNIT": "ssh.service",
+        "MESSAGE": "Server listening on 0.0.0.0 port 22."
+      }
+    },
+    {
+      "name": "systemd service lifecycle is not authentication",
+      "expected_category": null,
+      "record": {
+        "__CURSOR": "synthetic-service-start",
+        "_COMM": "systemd",
+        "SYSLOG_IDENTIFIER": "systemd",
+        "_SYSTEMD_UNIT": "init.scope",
+        "MESSAGE": "Started ssh.service - OpenBSD Secure Shell server."
+      }
+    }
+  ]
+}
