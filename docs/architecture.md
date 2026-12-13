@@ -1,6 +1,7 @@
-# AEGIS architecture: Phase 1 ingestion, Phase 2 detection, Phase 3 alerts
+# AEGIS architecture: ingestion, detection, alerts and investigations
 
-Python 3.12 standard library only. Phase 2/3 are offline CLI/library layers.
+Python 3.12 standard library only. Phase 2/3/4 are offline CLI/library layers.
+Phase 4 case/hunting/report contracts are documented in [its architecture](phase4-architecture.md).
 Phase 1 deployment and all genuine operational acceptance are deferred to Phase 6.
 The existing collector is not connected to the new detection engine automatically.
 
@@ -22,6 +23,10 @@ flowchart LR
     J -->|explicit alerts-db only| B[(Separate alert SQLite)]
     B --> Q[Read-only search and evidence retrieval]
     B --> H[Audited lifecycle and run history]
+    B -->|read-only snapshots| P4[Phase 4 investigations]
+    E -->|read-only hunting| P4
+    P4 --> P4DB[(Separate case and IOC SQLite)]
+    P4DB --> P4R[UTC timeline and Markdown/JSON reports]
 ```
 
 The diagram describes supported interfaces, not an automatic running workflow.
@@ -186,6 +191,7 @@ observation locators. To verify an original, query the mapped source table using
 both record_id and fingerprint over a read-only connection. Evidence survives
 source archival in its immutable snapshot; no cross-database foreign key is assumed.
 
-Phase 4 can add investigation/case records and notes without changing source
-identity. No case management, notification delivery, authentication service,
-network listener, dashboard or automated response is implemented here.
+Phase 4 now provides versioned cases, notes, bookmarks, read-only hunting, local
+IOC matching and reports without changing source identity. See its separate
+architecture and completion report. No notification delivery, authentication
+service, network listener, Phase 5 dashboard or automated response is implemented.

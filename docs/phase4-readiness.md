@@ -1,4 +1,8 @@
-# Phase 4 source-engineering readiness
+# Phase 4 source-engineering readiness - historical Phase 2/3 handover
+
+Phase 4 has now been implemented and tested on its own feature branch. This file
+retains the original handover plan; current status is in [Phase 4 completion](phase4-completion.md)
+and [case architecture / Phase 5 interfaces](phase4-architecture.md).
 
 Phase 2/3 are ready to support an offline investigations/case-management layer.
 This is source/API readiness, not production readiness or live acceptance. Phase 1

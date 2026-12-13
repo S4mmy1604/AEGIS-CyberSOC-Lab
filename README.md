@@ -8,8 +8,8 @@ Start with [the Phase 1 engineering report](docs/phase1-completion.md),
 [consolidated deployment, rollback and acceptance](docs/phase1-acceptance.md),
 [Phase 2 detection report](docs/phase2-completion.md),
 [Phase 3 alerting report](docs/phase3-completion.md), and
-[architecture](docs/architecture.md). **339 automated tests pass**, including the
-original 170. Phase 1 deployment and genuine operational acceptance are deferred
+[architecture](docs/architecture.md). **419 automated tests pass**, including the
+339 prior-phase regressions. Phase 1 deployment and genuine operational acceptance are deferred
 to Phase 6; the runtime DB, collector, exporters and cursors remain untouched.
 
 Phase 2/3 add offline Windows/Linux detection, configurable rules/suppressions,
@@ -20,7 +20,7 @@ lifecycle and execution history. They do not run automatically inside the collec
 
 Start with [copy-ready practical exercises](docs/practical-exercises.md),
 [the rule catalogue](docs/rule-catalogue.md), [deferred Phase 6 validation](docs/phase6-validation.md),
-and [Phase 4 readiness](docs/phase4-readiness.md).
+and the [Phase 4 completion report](docs/phase4-completion.md).
 The following creates synthetic data in a NEW directory outside OneDrive:
 
 ```powershell
@@ -47,6 +47,34 @@ The CLI supports `detect rules`, `alerts list/get`, `alerts runs/run` and audite
 cover Informational/Low/Medium/High/Critical; a finding is not a confirmed attack.
 ATT&CK mappings are versioned to Enterprise v19.0 (including T1685.005/T1685.004).
 All config is validated standard-library JSON. There are no extra packages.
+
+## Phase 4: incident cases and read-only hunting
+
+Phase 4 adds unique versioned cases, multi-alert evidence links, source bookmarks,
+analyst notes/hypotheses/findings, ownership/priority/classification, UTC timelines,
+related-alert discovery, local IOC provenance/expiry/matching and private Markdown/
+JSON reports. Use a separate explicit case DB; event and alert stores stay read-only.
+
+See [copy-ready Phase 4 PowerShell exercises](docs/phase4-practical-exercises.md),
+[case/hunting architecture and Phase 5 handover](docs/phase4-architecture.md), and
+[actual implementation/test results](docs/phase4-completion.md).
+In the same isolated $lab created above:
+
+```powershell
+& $py -B -m backend.app.investigate --db "$lab\cases.db" init
+if ($LASTEXITCODE -ne 0) { throw 'Case initialization failed' }
+$case = & $py -B -m backend.app.investigate --db "$lab\cases.db" create --title 'SYNTHETIC investigation' --owner synthetic-student --actor synthetic-student --evidence-label synthetic | ConvertFrom-Json
+if ($LASTEXITCODE -ne 0) { throw 'Case creation failed' }
+$case = & $py -B -m backend.app.investigate --db "$lab\cases.db" link-alert $case.id --alerts-db "$lab\alerts.db" --alert-id 18 --actor synthetic-student --note 'Reviewed synthetic evidence' --expected-version $case.version | ConvertFrom-Json
+& $py -B -m backend.app.investigate hunt --events-db "$lab\events.db" --ip 198.51.100.8 --event-type auth_failure
+& $py -B -m backend.app.investigate --db "$lab\cases.db" timeline $case.id
+```
+
+All edits require audit attribution and expected_version. Cases retain verified
+snapshots after source archival; resolution does not modify linked alerts. IOC
+observations do not prove network contact or compromise. Reports require new
+private output directories and preserve synthetic labels. No Phase 5 dashboard,
+listener, automated escalation/response or live deployment is introduced.
 
 ## Existing runtime paths
 
@@ -75,8 +103,8 @@ Run from the project root with the existing virtual environment:
 .\.venv\Scripts\python.exe -B -m backend.app.database --db C:\AEGIS-Runtime\aegis.db recent --limit 5
 ```
 
-339 tests use isolated stores/checkpoints and clearly synthetic fixtures, including
-all 170 original Phase 1 regressions. Status
+419 tests use isolated stores/checkpoints and clearly synthetic fixtures, including
+all 339 prior-phase regressions (and their original 170 Phase 1 tests). Status
 reads integrity, both sources' counts, checkpoint counts and duplicate groups in
 one read-only transaction. Database count/recent are Windows-only read queries.
 No automated test modifies live evidence, VM settings or scheduled tasks.
@@ -139,4 +167,4 @@ files into production as a repair. No historical rows are changed by this sprint
 Databases/sidecars, checkpoints, private raw logs, credentials, backups and original
 screenshots remain outside Git. Phase 2/3 alerting means local persistent findings;
 there is no notification delivery, network listener, scheduled detection, automated
-response or dashboard. Phase 4/5 are not implemented. Nothing is deployed or pushed.
+response or dashboard. Phase 4 source engineering is complete; Phase 5 is not started. Nothing is deployed or pushed.

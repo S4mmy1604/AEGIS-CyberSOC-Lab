@@ -53,3 +53,13 @@ screenshots remain outside Git. The exercise generator refuses project, runtime
 and incoming-evidence directories. Only explicitly synthetic fixture helpers and
 reviewed source/config/docs are versioned. Rule mapping changes are versioned
 separately from immutable event fingerprints; consult the rule catalogue.
+
+
+## Phase 4 engineering branch
+
+`feature/phase4-investigation-hunting` starts at `da7989c`. It adds only separate
+case/hunting/IOC/report code, synthetic tests and documentation. The 339 baseline
+code/tests remain unchanged; the current complete suite has 419 passing tests.
+Logical local commits separate case/hunting/IOC storage, timeline/report/CLI work,
+conservative journal event typing and documentation. No merge or push is part of
+this sprint. Generated case DBs, IOC data and reports stay outside Git/OneDrive.
