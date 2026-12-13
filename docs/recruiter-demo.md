@@ -29,7 +29,7 @@ string match or correlation does not prove compromise.
 
 Discuss negative controls, PAM companion exclusion, replay/deduplication and
 separate source/alert/case stores. The seeded detection replay recognises 20
-duplicate findings without adding alerts. The full suite currently has 484 tests.
+duplicate findings without adding alerts. The full suite currently has 486 tests (including two screenshot-publication checks).
 
 Ctrl+C stops only this foreground synthetic server. To reuse it, restart with the
 same exercise path and omit --init-exercise. Keep synthetic data separate from genuine.
