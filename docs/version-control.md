@@ -37,3 +37,19 @@ credentials or original screenshots. Keep backups outside the repository.
 Keep `--db C:\AEGIS-Runtime\aegis.db` explicit for operational commands. Git
 operations do not migrate, reset or back up the runtime database, and must not
 stop the collector or replace deployed exporter checkpoints.
+
+
+## Phase 2/3 isolated engineering branch
+
+`feature/phase2-phase3-detection-alerts` starts at tested develop `39b6f49`.
+Logical commits implement common-event detections, separate alert persistence and
+correlation, synthetic practical exercises, portability/interruption safeguards
+and documentation. Use `git log --oneline --decorate` for exact local history.
+The 339-test suite passes. No merge into main/develop or push is part of this
+sprint; Phase 1 deployment and genuine acceptance are deferred to Phase 6.
+
+Generated training stores, execution transcripts, genuine telemetry, alerts and
+screenshots remain outside Git. The exercise generator refuses project, runtime
+and incoming-evidence directories. Only explicitly synthetic fixture helpers and
+reviewed source/config/docs are versioned. Rule mapping changes are versioned
+separately from immutable event fingerprints; consult the rule catalogue.

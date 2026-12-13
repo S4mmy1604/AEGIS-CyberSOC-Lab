@@ -6,8 +6,47 @@ SSH/sudo/PAM records use separate normalization, tables and batch checkpoints.
 
 Start with [the Phase 1 engineering report](docs/phase1-completion.md),
 [consolidated deployment, rollback and acceptance](docs/phase1-acceptance.md),
-and the [Phase 2 roadmap (not started)](docs/phase2-roadmap.md).
-Engineering regression tests pass; live acceptance of the latest sprint is pending.
+[Phase 2 detection report](docs/phase2-completion.md),
+[Phase 3 alerting report](docs/phase3-completion.md), and
+[architecture](docs/architecture.md). **339 automated tests pass**, including the
+original 170. Phase 1 deployment and genuine operational acceptance are deferred
+to Phase 6; the runtime DB, collector, exporters and cursors remain untouched.
+
+Phase 2/3 add offline Windows/Linux detection, configurable rules/suppressions,
+source-time correlation and separate persistent alerts with evidence, risk,
+lifecycle and execution history. They do not run automatically inside the collector.
+
+## Phase 2/3: isolated detection and alerts
+
+Start with [copy-ready practical exercises](docs/practical-exercises.md),
+[the rule catalogue](docs/rule-catalogue.md), [deferred Phase 6 validation](docs/phase6-validation.md),
+and [Phase 4 readiness](docs/phase4-readiness.md).
+The following creates synthetic data in a NEW directory outside OneDrive:
+
+```powershell
+$py = (Resolve-Path .\.venv\Scripts\python.exe).Path
+$lab = Join-Path $env:LOCALAPPDATA ('AEGIS-Exercises\phase23-' + [guid]::NewGuid().ToString('N'))
+& $py -B -m backend.app.exercise --directory $lab
+if ($LASTEXITCODE -ne 0) { throw 'Exercise creation failed' }
+& $py -B -m backend.app.detect run --events-db "$lab\events.db" --alerts-db "$lab\alerts.db" --config "$lab\tuning.json"
+if ($LASTEXITCODE -ne 0) { throw 'Detection failed' }
+& $py -B -m backend.app.alerts --db "$lab\alerts.db" list --severity Critical
+# Same frozen source/config: zero inserts and 20 duplicates on repeat.
+& $py -B -m backend.app.detect run --events-db "$lab\events.db" --alerts-db "$lab\alerts.db" --config "$lab\tuning.json"
+```
+
+Expected synthetic results: 5 Windows/9 Linux source events, 11 rule IDs covered,
+20 alert inserts initially and 0 inserts/20 duplicates on replay. No suspicious
+fixture command is executed. Omit --alerts-db for read-only JSON findings without
+persistent history. Use --no-correlation for base/sequence rules only. No default
+source or alert DB is assumed, and writable output cannot be the source/runtime
+store. Malformed original evidence or fingerprint conflicts fail explicitly.
+
+The CLI supports `detect rules`, `alerts list/get`, `alerts runs/run` and audited
+`alerts transition` with actor, note and expected_version. Named risk factors
+cover Informational/Low/Medium/High/Critical; a finding is not a confirmed attack.
+ATT&CK mappings are versioned to Enterprise v19.0 (including T1685.005/T1685.004).
+All config is validated standard-library JSON. There are no extra packages.
 
 ## Existing runtime paths
 
@@ -21,7 +60,7 @@ Engineering regression tests pass; live acceptance of the latest sprint is pendi
 | Windows exporter | `C:\AEGIS-Lab\scripts\export-sysmon.ps1` |
 | Windows local checkpoint | Existing `-CheckpointPath` in disabled `AEGIS-Sysmon-Exporter` task action |
 
-Both host CLIs default to the runtime database above; explicit --db overrides are
+The Phase 1 database and collector CLIs default to the runtime database above; explicit --db overrides are
 supported for isolated review stores. No command migrates the old OneDrive copy
 implicitly. Do not use `data/aegis.db` as the active database or restore stale state.
 
@@ -36,7 +75,8 @@ Run from the project root with the existing virtual environment:
 .\.venv\Scripts\python.exe -B -m backend.app.database --db C:\AEGIS-Runtime\aegis.db recent --limit 5
 ```
 
-170 tests use isolated stores/checkpoints and clearly synthetic fixtures. Status
+339 tests use isolated stores/checkpoints and clearly synthetic fixtures, including
+all 170 original Phase 1 regressions. Status
 reads integrity, both sources' counts, checkpoint counts and duplicate groups in
 one read-only transaction. Database count/recent are Windows-only read queries.
 No automated test modifies live evidence, VM settings or scheduled tasks.
@@ -97,5 +137,6 @@ files into production as a repair. No historical rows are changed by this sprint
   [deployment consistency](docs/bugs/AEGIS-BUG-005.md), [closed scope correction](docs/bugs/AEGIS-BUG-006.md).
 
 Databases/sidecars, checkpoints, private raw logs, credentials, backups and original
-screenshots remain outside Git. No packages, network listeners, detections,
-alerts, dashboard or Phase 2 services are introduced here. Nothing is published.
+screenshots remain outside Git. Phase 2/3 alerting means local persistent findings;
+there is no notification delivery, network listener, scheduled detection, automated
+response or dashboard. Phase 4/5 are not implemented. Nothing is deployed or pushed.

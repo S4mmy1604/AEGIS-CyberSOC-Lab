@@ -1,24 +1,31 @@
-# Phase 2 implementation roadmap — not started
+# Phase 2/3 checkpoint and remaining roadmap
 
-Gate: complete [Phase 1 live acceptance](phase1-acceptance.md), retain redacted
-evidence, record the deployed commit/hashes and verify a recent restorable backup.
-Keep ingestion, database and checkpoints stable while reviewing Phase 2 scope.
+The latest 13 December 2026 user authorization permits isolated Phase 2/3 source
+engineering now and explicitly defers Phase 1 live deployment to Phase 6. This
+supersedes the earlier roadmap gate requiring live acceptance before source work.
+It does not close any pending operational acceptance item.
 
-| Order | Deliverable | Acceptance |
-|---|---|---|
-| 1 | Read-only investigation queries across existing Windows/Linux tables | Parameterized filters, bounded results, endpoint/time/source clarity; no source mutation |
-| 2 | Reviewed detection specifications | Explicit evidence prerequisites and synthetic benign/positive fixtures for each rule |
-| 3 | Local rule evaluation and triage records in additive storage | Deterministic alert identities, repeat-run deduplication, explainable event references |
-| 4 | Incident workflow and analyst notes | Clear provenance, timestamps and status changes; authentication/authorization design reviewed before UI/API |
-| 5 | Optional dashboard/API design | Exposure/authentication decisions and data redaction approved before adding listeners or dependencies |
-| 6 | Portfolio release and operational handover | Redacted evidence, documented recovery, retention and performance measurements |
+| Phase | Current checkpoint |
+|---|---|
+| 1 | Source engineering complete; BUG-006 closed; BUG-001 through BUG-005 live acceptance pending |
+| 2 | Modular common-event detections, tuning/suppression, statistics and CLI implemented/tested |
+| 3 | Separate alert storage, risk, correlation, evidence, lifecycle, queries and run history implemented/tested |
+| 4 | Ready for scoped investigation/case-management source engineering; not implemented |
+| 5 | Dashboard/UI/API design and authenticated access not implemented |
+| 6 | Consolidated deployment, genuine VM validation and operational sign-off prepared; not executed |
 
-Candidate rules for review: repeated failed SSH authentication, successful SSH
-following failures, unusual sudo commands and suspicious Sysmon process ancestry.
-Define baselines and false-positive handling before implementation. Do not infer
-malicious intent solely from a PAM session or an administrative command.
+The full suite passes 339 tests, including all original 170. No source/runtime DB
+migration, exporter deployment, cursor reset or collector restart occurred.
+New source is on `feature/phase2-phase3-detection-alerts`; main/develop retain their
+previous checkpoints. No remote publication is authorized or performed.
 
-Use feature branches, isolated synthetic tests, schema additions with rollback
-plans and separate source/deployment reviews. No Phase 2 rule, alert, service,
-network listener, dashboard, attack simulation or scheduled job is implemented by
-the Phase 1 sprint. Do not publish genuine logs or credentials to demonstrate rules.
+Next source work: investigation records and alert links, analyst notes, immutable
+provenance and source-time timelines. Before a dashboard/API, review access control,
+concurrency, redaction and resource bounds. Keep detection explanations visible;
+normal sudo, SSH, maintenance and PAM sessions do not establish malicious intent.
+
+See [architecture](architecture.md), [rule catalogue](rule-catalogue.md),
+[Phase 2 report](phase2-completion.md), [Phase 3 report](phase3-completion.md),
+[practical exercises](practical-exercises.md), [Phase 4 readiness](phase4-readiness.md),
+and [Phase 6 validation](phase6-validation.md). Nothing in this roadmap starts jobs,
+services, network listeners or attacks.

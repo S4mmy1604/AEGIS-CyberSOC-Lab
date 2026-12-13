@@ -1,5 +1,10 @@
 # Phase 1 engineering completion report
 
+Historical Phase 1 sprint report. Subsequent user authorization on 13 December
+permits offline Phase 2/3 engineering and defers Phase 1 live deployment to Phase 6.
+The current full suite is 339 tests; the 170-test results below remain the actual
+Phase 1 checkpoint. See [Phase 2](phase2-completion.md) and [Phase 3](phase3-completion.md).
+
 13 December 2026. Engineering complete; deployment/live acceptance remains open.
 This is not a claim that Phase 1 operational acceptance or Phase 2 has begun.
 
