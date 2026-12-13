@@ -56,6 +56,10 @@ def validate(raw=None):
             not k.startswith(("windows_sysmon:", "linux_journal:")) or
             not isinstance(v, str) or not v.strip() or len(v) > 256 for k, v in aliases.items())):
         raise ValueError("Account aliases must explicitly map source-prefixed account keys to nonempty identities")
+    for key in aliases:
+        account = key.split(":", 1)[1]
+        if not account.strip() or (key.startswith("windows_sysmon:") and account != account.casefold()):
+            raise ValueError("Alias account must be nonempty; Windows account keys must be casefolded")
     suppressions = raw.get("suppressions", [])
     if not isinstance(suppressions, list):
         raise ValueError("Suppressions must be a list")

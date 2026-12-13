@@ -14,10 +14,25 @@ RULES = {
     "CORR-ACCOUNT-001": {"title": "Suspicious account activity across distinct endpoints", "score": 60, "kind": "correlation", "window_seconds": 900},
 }
 
+ATTACK_RELEASE = "Enterprise v19.0"
+ATTACK_REVIEW_DATE = "2026-12-13"
+LEGACY_ATTACK_IDS = {"T1070.001": "T1685.005", "T1562.001": "T1685"}
+
 ATTACK = {
     "T1059.001": "PowerShell", "T1059.003": "Windows Command Shell",
-    "T1059.004": "Unix Shell", "T1070.001": "Clear Windows Event Logs",
+    "T1059.004": "Unix Shell", "T1685.005": "Clear Windows Event Logs",
     "T1490": "Inhibit System Recovery", "T1110.001": "Password Guessing",
-    "T1021.004": "SSH", "T1562.001": "Disable or Modify Tools",
+    "T1021.004": "SSH", "T1685.004": "Disable or Modify Linux Audit System Log",
     "T1548.001": "Setuid and Setgid",
 }
+
+RULE_TECHNIQUES = {
+    "WIN-PS-001": ["T1059.001"], "WIN-LOG-001": ["T1685.005"],
+    "WIN-RECOVERY-001": ["T1490"], "WIN-PROC-001": ["T1059.001", "T1059.003"],
+    "LIN-AUTH-001": [], "LIN-AUTH-002": ["T1110.001"],
+    "LIN-SUDO-001": ["T1059.004", "T1685.004", "T1548.001"],
+    "LIN-SSH-001": ["T1021.004"], "CORR-AUTH-001": ["T1110.001", "T1021.004"],
+    "CORR-ENDPOINT-001": sorted(ATTACK), "CORR-ACCOUNT-001": sorted(ATTACK),
+}
+for rule_id, techniques in RULE_TECHNIQUES.items():
+    RULES[rule_id]["possible_techniques"] = techniques

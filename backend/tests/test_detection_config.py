@@ -76,3 +76,8 @@ class DetectionConfigTests(unittest.TestCase):
         before = copy.deepcopy(config)
         validate(config)
         self.assertEqual(config, before)
+
+    def test_empty_and_wrong_case_alias_keys_rejected(self):
+        for key in ("linux_journal:", "windows_sysmon:LAB\\Alice"):
+            with self.assertRaises(ValueError):
+                validate({"account_aliases": {key: "synthetic-person"}})

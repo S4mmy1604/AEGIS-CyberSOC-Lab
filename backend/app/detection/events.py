@@ -66,7 +66,8 @@ def adapt_linux(row):
     if not cursor:
         raise ValueError("Original journal cursor missing")
     host, machine, boot = (text(source.get(key)) for key in ("_HOSTNAME", "_MACHINE_ID", "_BOOT_ID"))
-    identity = ["linux_journal", machine, host, boot, cursor]
+    identity = ["linux_journal", *[source.get(key) if isinstance(source.get(key), str) else None
+                                 for key in ("_MACHINE_ID", "_HOSTNAME", "_BOOT_ID")], cursor]
     if hashlib.sha256(canonical(identity).encode("utf-8")).hexdigest() != row["fingerprint"]:
         raise ValueError("Linux source fingerprint mismatch")
     moment = None
@@ -77,6 +78,9 @@ def adapt_linux(row):
         except (OverflowError, ValueError):
             pass
     notices = [] if moment else ["Missing/invalid journal timestamp; temporal rules ineligible"]
+    for key in ("_HOSTNAME", "_MACHINE_ID", "_BOOT_ID", "_COMM", "SYSLOG_IDENTIFIER", "_SYSTEMD_UNIT", "MESSAGE"):
+        if source.get(key) is not None and not isinstance(source[key], str):
+            notices.append("Non-string " + key + " retained in original")
     message = text(source.get("MESSAGE"))
     identifiers = {text(source.get(key)) for key in ("_COMM", "SYSLOG_IDENTIFIER")}
     ssh = bool(identifiers & {"sshd", "sshd-session"}) or bool(re.fullmatch(
@@ -86,6 +90,8 @@ def adapt_linux(row):
     if match:
         outcome = "success" if match[1] == "Accepted" else "failure"
         account, remote, service = match[3], address(match[4]), "ssh"
+        if not 1 <= int(match[5]) <= 65535:
+            remote = None
         if remote is None:
             notices.append("Malformed SSH source address; remote correlation ineligible")
     else:
@@ -104,7 +110,8 @@ def adapt_linux(row):
             account, target, command = origin[1], privilege[1], executed[1]
     endpoint = "linux:" + ("machine:" + machine if machine else "host:" + host.casefold()) if machine or host else None
     return Event("linux_journal", row["id"], row["fingerprint"], moment, host, endpoint, account,
-                 remote, service, outcome, None, command, None, message, target, source, tuple(notices))
+                 remote, service, outcome, None, command, None, message, target, source, tuple(notices),
+                 match[2] if match else None)
 
 
 def load_events(database, *, since=None, until=None, max_events=100000):
@@ -115,7 +122,7 @@ def load_events(database, *, since=None, until=None, max_events=100000):
         raise ValueError("Time bounds must have explicit timezone offsets")
     if since and until and since >= until:
         raise ValueError("since must precede until")
-    stats = dict(rows_read=0, events_loaded=0, invalid_rows=0, filtered_events=0, missing_timestamps=0)
+    stats = dict(rows_read=0, events_loaded=0, invalid_rows=0, filtered_events=0, missing_timestamps=0, events_with_notices=0)
     notices, events = [], []
     with closing(sqlite3.connect(Path(database).resolve().as_uri() + "?mode=ro", uri=True, timeout=10)) as connection:
         connection.row_factory = sqlite3.Row
@@ -137,6 +144,8 @@ def load_events(database, *, since=None, until=None, max_events=100000):
                     continue
                 if event.time is None:
                     stats["missing_timestamps"] += 1
+                if event.notices:
+                    stats["events_with_notices"] += 1
                 if ((since is not None and (event.time is None or event.time < since)) or
                         (until is not None and (event.time is None or event.time >= until))):
                     stats["filtered_events"] += 1

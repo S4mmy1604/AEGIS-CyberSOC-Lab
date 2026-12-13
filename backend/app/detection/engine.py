@@ -11,7 +11,7 @@ from .models import canonical
 from .rules import SINGLE_RULES, repeated_failures
 
 
-def run(events, config=None, *, correlate=False, now=None):
+def run(events, config=None, *, correlate=True, now=None):
     config = validate(config)
     now = now or datetime.now(timezone.utc)
     if now.utcoffset() is None:
@@ -72,6 +72,6 @@ def run(events, config=None, *, correlate=False, now=None):
     return {"schema_version": 1, "engine_version": ENGINE_VERSION,
             "findings": sorted(results, key=lambda f: (f.time is None, f.time or now, f.rule_id, f.fingerprint)),
             "suppressed": suppressed,
-            "statistics": {"input_events": len(events), "duplicate_input_events": duplicate_events,
+            "statistics": {"input_events": len(events), "duplicate_input_events": duplicate_events, "correlation_enabled": correlate,
                            "findings": len(results), "suppressed": len(suppressed), "rules": stats,
                            "elapsed_seconds": round(time.perf_counter() - started, 6)}}

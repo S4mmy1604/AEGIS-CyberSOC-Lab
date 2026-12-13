@@ -5,6 +5,8 @@ import json
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 
+from .catalogue import ATTACK_RELEASE
+
 
 def canonical(value):
     return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
@@ -52,6 +54,7 @@ class Event:
     target_account: str | None
     original: dict
     notices: tuple = ()
+    auth_method: str | None = None
 
     @property
     def key(self):
@@ -100,7 +103,7 @@ class Finding:
         return hashlib.sha256(canonical(identity).encode("utf-8")).hexdigest()
 
     def to_dict(self):
-        return {"schema_version": 1, "fingerprint": self.fingerprint, "rule_id": self.rule_id,
+        return {"schema_version": 1, "attack_release": ATTACK_RELEASE, "fingerprint": self.fingerprint, "rule_id": self.rule_id,
                 "rule_version": self.rule_version, "kind": self.kind, "title": self.title,
                 "explanation": self.explanation, "timestamp_utc": utc(self.time),
                 "score": self.score, "severity": self.severity, "techniques": list(self.techniques),

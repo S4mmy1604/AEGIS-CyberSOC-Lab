@@ -65,7 +65,7 @@ def log_clear(event, config):
     if ((image == "wevtutil.exe" and re.search(r"\b(?:cl|clear-log)\s+\S+", command, re.I)) or
             (image in POWERSHELL and re.search(r"\b(?:clear-eventlog|remove-eventlog)\b.{0,120}-logname\b", command, re.I))):
         return finding("WIN-LOG-001", "The observed process command requests Windows event-log clearing/removal. "
-                       "This is high-impact behavior requiring context, not proof that logs were cleared.", [event], ["T1070.001"])
+                       "This is high-impact behavior requiring context, not proof that logs were cleared.", [event], ["T1685.005"])
     return None
 
 
@@ -110,7 +110,7 @@ def sudo(event, config):
     if re.search(r"\b(?:curl|wget)\b.+https?://.+\|\s*(?:/[\w/-]+/)?(?:ba)?sh\b", command):
         techniques.append("T1059.004")
     if re.search(r"\bsystemctl\s+(?:stop|disable|mask)\s+auditd(?:\.service)?\b", command):
-        techniques.append("T1562.001")
+        techniques.append("T1685.004")
     if re.search(r"\bchmod\s+(?:[ug]\+s|[2467][0-7]{3})\s+\S+", command):
         techniques.append("T1548.001")
     if techniques:
@@ -165,7 +165,7 @@ def repeated_failures(events, config):
         while len(queue) > policy["threshold"]:
             queue.popleft()
         if len(queue) == policy["threshold"]:
-            techniques = ["T1110.001"] if event.service == "ssh" else []
+            techniques = ["T1110.001"] if event.service == "ssh" and all(item.auth_method == "password" for item in queue) else []
             yield finding(rule_id, f"{len(queue)} distinct failure records for one endpoint/account/service/source "
                           f"within {policy['window_seconds']} seconds. Records are not guaranteed independent attempts; "
                           "PAM sshd companion records are excluded from this sequence rule.", list(queue), techniques)

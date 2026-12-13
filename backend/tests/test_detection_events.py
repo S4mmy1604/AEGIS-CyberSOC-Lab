@@ -121,6 +121,21 @@ class EventAdapterTests(unittest.TestCase):
         self.assertEqual(first.endpoint, second.endpoint)
         self.assertNotEqual(first.endpoint, linux(_MACHINE_ID="synthetic-other-machine").endpoint)
 
+    def test_blank_optional_identity_fields_retain_phase1_fingerprint_semantics(self):
+        event = linux(_MACHINE_ID="", _HOSTNAME="", _BOOT_ID="")
+        self.assertIsNone(event.endpoint)
+        self.assertEqual(event.original["_MACHINE_ID"], "")
+
+    def test_malformed_optional_machine_identity_is_not_invented(self):
+        event = linux(_MACHINE_ID=["synthetic-binary"])
+        self.assertEqual(event.endpoint, "linux:host:synthetic-kali")
+        self.assertTrue(event.notices)
+
+    def test_invalid_ssh_source_port_is_not_correlated(self):
+        event = linux(MESSAGE="Failed password for synthetic-alice from 192.0.2.10 port 99999 ssh2")
+        self.assertIsNone(event.remote_ip)
+        self.assertTrue(event.notices)
+
 
 class SourceSnapshotTests(unittest.TestCase):
     def setUp(self):

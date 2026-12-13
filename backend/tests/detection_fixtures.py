@@ -37,6 +37,7 @@ def linux_source(seconds=0, cursor=None, **changes):
 
 def linux(seconds=0, row_id=1, **changes):
     source = linux_source(seconds, **changes)
-    identity = ["linux_journal", source.get("_MACHINE_ID"), source.get("_HOSTNAME"), source.get("_BOOT_ID"), source["__CURSOR"]]
+    identity = ["linux_journal", *[source.get(k) if isinstance(source.get(k), str) else None
+                                 for k in ("_MACHINE_ID", "_HOSTNAME", "_BOOT_ID")], source["__CURSOR"]]
     return adapt_linux({"id": row_id, "original_json": canonical(source),
                         "fingerprint": hashlib.sha256(canonical(identity).encode()).hexdigest()})
