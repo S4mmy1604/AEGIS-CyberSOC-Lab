@@ -123,3 +123,102 @@ _netrc
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Phase 7.2 publication hardening: no genuine evidence or public images added.
+# Bracketed letters preserve coverage on case-sensitive systems too.
+
+# Private evidence containers and copied runtime/export packages
+[pP][rR][iI][vV][aA][tT][eE]/
+[pP][eE][rR][sS][oO][nN][aA][lL]/
+[rR][eE][pP][oO][rR][tT][sS]/
+[aA][cC][cC][eE][pP][tT][aA][nN][cC][eE]-[pP][aA][cC][kK][aA][gG][eE][sS]/
+[vV][aA][lL][iI][dD][aA][tT][iI][oO][nN]-[oO][uU][tT][pP][uU][tT]/
+[tT][eE][lL][eE][mM][eE][tT][rR][yY]/
+[rR][aA][wW]/
+[bB][aA][cC][kK][uU][pP][sS]/
+[pP][hH][aA][sS][eE]6-[fF][iI][nN][aA][lL]-*/
+[pP][hH][aA][sS][eE]6-[aA][uU][tT][hH]-*/
+[pP][hH][aA][sS][eE]7-2-*/
+
+# Private report, acceptance and verification filenames (at any depth)
+[rR][eE][pP][oO][rR][tT].[mM][dD]
+[rR][eE][pP][oO][rR][tT].[jJ][sS][oO][nN]
+[rR][eE][pP][oO][rR][tT] (*).[mM][dD]
+[rR][eE][pP][oO][rR][tT] (*).[jJ][sS][oO][nN]
+[fF][iI][nN][aA][lL]-[oO][pP][eE][rR][aA][tT][iI][oO][nN][aA][lL]-[aA][cC][cC][eE][pP][tT][aA][nN][cC][eE].*
+[pP][hH][aA][sS][eE]7-[hH][aA][nN][dD][oO][vV][eE][rR].[mM][dD]
+[eE][vV][iI][dD][eE][nN][cC][eE]-[iI][nN][vV][eE][nN][tT][oO][rR][yY].*
+[aA][dD][dD][eE][nN][dD][uU][mM].*
+[cC][uU][rR][rR][eE][nN][tT]-[aA][lL][eE][rR][tT]-[dD][iI][sS][pP][oO][sS][iI][tT][iI][oO][nN][sS].*
+[vV][eE][rR][iI][fF][iI][eE][dD]-[aA][lL][eE][rR][tT][sS].[jJ][sS][oO][nN]
+[vV][eE][rR][iI][fF][iI][eE][dD]-[cC][aA][sS][eE].[jJ][sS][oO][nN]
+[vV][eE][rR][iI][fF][iI][eE][dD]-[cC][uU][rR][rR][eE][nN][tT]-[aA][lL][eE][rR][tT][sS].[jJ][sS][oO][nN]
+[vV][eE][rR][iI][fF][iI][eE][dD]-[dD][eE][tT][eE][cC][tT][iI][oO][nN]-[eE][xX][eE][cC][uU][tT][iI][oO][nN][sS].[jJ][sS][oO][nN]
+[sS][oO][uU][rR][cC][eE]-[vV][eE][rR][iI][fF][iI][cC][aA][tT][iI][oO][nN].[jJ][sS][oO][nN]
+[cC][hH][eE][cC][kK][sS][uU][mM][sS].[jJ][sS][oO][nN]
+[sS][hH][aA]256[sS][uU][mM][sS].*
+[fF][iI][nN][aA][lL]-[cC][hH][eE][cC][kK][sS][uU][mM]-[rR][eE][cC][eE][iI][pP][tT].[sS][hH][aA]256
+[iI][nN][dD][eE][pP][eE][nN][dD][eE][nN][tT]-[cC][hH][eE][cC][kK][sS][uU][mM]-[vV][eE][rR][iI][fF][iI][cC][aA][tT][iI][oO][nN].[jJ][sS][oO][nN]
+[pP][rR][eE][sS][eE][rR][vV][aA][tT][iI][oO][nN]-*.[jJ][sS][oO][nN]
+[pP][rR][oO][tT][eE][cC][tT][eE][dD]-*.[jJ][sS][oO][nN]
+[rR][eE][gG][rR][eE][sS][sS][iI][oO][nN]-*.[jJ][sS][oO][nN]
+[hH][oO][sS][tT]-[pP][rR][oO][cC][eE][sS][sS][eE][sS]*.[jJ][sS][oO][nN]
+[gG][iI][tT]-[bB][eE][fF][oO][rR][eE].[jJ][sS][oO][nN]
+[gG][iI][tT]-[aA][fF][tT][eE][rR].[jJ][sS][oO][nN]
+[cC][uU][rR][rR][eE][nN][tT]-[rR][eE][vV][iI][eE][wW].[tT][xX][tT]
+[sS][eE][sS][sS][iI][oO][nN].[jJ][sS][oO][nN]
+
+# Cross-platform copies of source stores, telemetry and cursor state
+*.[dD][bB]
+*.[dD][bB]-*
+*.[sS][qQ][lL][iI][tT][eE]
+*.[sS][qQ][lL][iI][tT][eE]-*
+*.[sS][qQ][lL][iI][tT][eE]3
+*.[sS][qQ][lL][iI][tT][eE]3-*
+*.[eE][vV][tT][xX]
+*.[jJ][oO][uU][rR][nN][aA][lL]
+*.[pP][cC][aA][pP]
+*.[pP][cC][aA][pP][nN][gG]
+*.[jJ][sS][oO][nN][lL]
+*.[nN][dD][jJ][sS][oO][nN]
+[aA][eE][gG][iI][sS]-[eE][vV][eE][nN][tT][sS]*.[jJ][sS][oO][nN]
+[sS][yY][sS][mM][oO][nN]-*.[jJ][sS][oO][nN]
+[jJ][oO][uU][rR][nN][aA][lL]-*.[jJ][sS][oO][nN]
+*[cC][hH][eE][cC][kK][pP][oO][iI][nN][tT]*.[jJ][sS][oO][nN]
+*[cC][hH][eE][cC][kK][pP][oO][iI][nN][tT]*.[jJ][sS][oO][nN].*
+*[cC][uU][rR][sS][oO][rR]*.[jJ][sS][oO][nN]
+*.[cC][hH][eE][cC][kK][pP][oO][iI][nN][tT]
+*.[cC][uU][rR][sS][oO][rR]
+*[cC][hH][eE][cC][kK][pP][oO][iI][nN][tT]*.[lL][oO][cC][kK]*
+*[cC][uU][rR][sS][oO][rR]*.[lL][oO][cC][kK]*
+*.[cC][oO][lL][lL][eE][cC][tT][oO][rR].[lL][oO][cC][kK]
+
+# Additional local settings, personal mappings and credentials
+.[kK][uU][bB][eE]/
+[iI][dD]_[rR][sS][aA]*
+[iI][dD]_[eE][dD]25519*
+[iI][dD]_[eE][cC][dD][sS][aA]*
+[iI][dD]_[dD][sS][aA]*
+[cC][oO][nN][fF][iI][gG]/[lL][oO][cC][aA][lL].*
+[cC][oO][nN][fF][iI][gG]/[mM][aA][cC][hH][iI][nN][eE].*
+[cC][oO][nN][fF][iI][gG]/[pP][rR][iI][vV][aA][tT][eE]/
+*.[lL][oO][cC][aA][lL].*
+[lL][oO][cC][aA][lL]-[sS][eE][tT][tT][iI][nN][gG][sS].*
+[lL][oO][cC][aA][lL]-[cC][oO][nN][fF][iI][gG].*
+[rR][eE][dD][aA][cC][tT][iI][oO][nN]-[mM][aA][pP].*
+[iI][dD][eE][nN][tT][iI][tT][yY]-[mM][aA][pP].*
+[mM][aA][cC][hH][iI][nN][eE]-[iI][dD][eE][nN][tT][iI][fF][iI][eE][rR][sS].*
+
+# Additional unreviewed media; no public media exceptions are active
+*.[sS][vV][gG]
+*.[wW][eE][bB][mM]
+*.[mM][kK][vV]
+*.[wW][aA][vV]
+*.[mM][pP]3
+
+# Public assets: default deny. After owner/content review only, an exact-path
+# exception can be added. Never unignore an entire media directory or force-add.
+# The documented example is deliberately NOT an active rule.
+
+# Original text-only branding source: no telemetry, scripts or remote resources.
+!/docs/portfolio/assets/aegis-wordmark.svg
