@@ -1,4 +1,4 @@
-# Security policy ? AEGIS CyberSOC Lab
+# Security policy | AEGIS CyberSOC Lab
 
 Automated Event Gathering and Investigation System  
 Detect. Correlate. Investigate. Defend.
@@ -23,19 +23,21 @@ Rule risk and MITRE ATT&CK mappings do not establish malicious intent.
 
 ## Reporting a vulnerability
 
-No private reporting channel has been configured for the proposed public
-repository yet. Before publication the owner must enable a verified private
-vulnerability-reporting channel or provide an approved private contact.
+The repository currently remains private. GitHub Private Vulnerability Reporting
+is the approved planned route for eventual public publication; enablement has not
+been verified. After separately approved public visibility, the owner must enable
+and verify this route before advertising it as available.
 Do not invent an email address or put sensitive vulnerability details,
 credentials, private telemetry or original screenshots in a public issue.
 
 A future private report should describe affected revision, impact, a minimal
 synthetic reproduction and suggested mitigation. Do not test against the live
 collector, original databases, deployed checkpoints or other people's systems.
-The reporting route and supported-release policy remain publication blockers.
+The verified reporting route remains a public-release checklist item; no security
+support SLA is promised.
 
 See [publication preparation](docs/publication/README.md) and
 [dependencies](DEPENDENCIES.md).
 
 Planned reporting route: GitHub Private Vulnerability Reporting, pending actual
-repository creation/configuration and owner verification. It is not enabled yet.
+public-repository configuration and owner verification. Availability is not yet verified.

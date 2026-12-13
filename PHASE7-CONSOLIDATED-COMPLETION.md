@@ -1,3 +1,5 @@
+> Historical local-preparation checkpoint, preceding the approved private GitHub publication. Current release gates: [publication readiness](PUBLICATION-READINESS.md). Original results below are retained.
+
 # Consolidated Phase 7 local completion
 
 Updated 14 December 2026 (Australia/Sydney), screenshot-integration checkpoint.

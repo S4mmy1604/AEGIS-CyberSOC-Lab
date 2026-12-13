@@ -1,61 +1,40 @@
-# Publication approval gate
+# Public release approval gate
 
-Local source candidate: main at tag v0.1.0-rc.2 after approved fast-forward integration.
-Exact commit/file hashes and complete tracked inventory are in the private verification
-summary supplied to the owner. No remote or push is authorised by this document.
+The owner-approved v0.1.0-rc.2 was published to the private repository
+[S4mmy1604/AEGIS-CyberSOC-Lab](https://github.com/S4mmy1604/AEGIS-CyberSOC-Lab).
+Its immutable source commit is `ed82d139b6318e925803fa44932b98703fd83f6e`.
+Subsequent documentation corrections advance main; existing release tags remain fixed.
+No public visibility change or v0.1.0 tag/release has been performed.
 
-## Proposed repository
+## Verified candidate
 
-Owner S4mmy1604; name AEGIS-CyberSOC-Lab. Create PRIVATE first, empty (no generated
-README/licence), inspect all files and run applicable CI only after budget review.
-Private CI may consume included minutes and become paid; no run has been started.
-Workflow is manual-only to avoid automatic charges on initial push. Standard public
-runners are free under current GitHub terms; larger runners/storage can incur costs.
+The private publication verified 160 files, 17 redacted screenshot checksums, the
+README's 13 images, MIT/upstream notices and both investigation case studies.
+Ten diagrams were rendered and visually reviewed with GitHub's official Mermaid
+renderer. README visual inspection used GitHub-generated HTML in an isolated preview,
+not a signed-in repository-page session. Documentation additions change the tracked
+inventory; private receipts record the exact new candidate and file hashes.
 
-Description: A Python-based, multi-platform SOC laboratory featuring Windows and
-Linux telemetry ingestion, MITRE ATT&CK detection engineering, alert correlation,
-threat hunting, incident investigation and an interactive SOC dashboard.
+The recorded clean-archive regression passed 486 tests, zero failures/errors/skips,
+in 31.226 seconds. Hosted CI remains unexecuted; no badge or hosted pass is claimed.
+Genuine telemetry, original screenshots, databases, checkpoints, private reports,
+sealed packages and redaction mappings remain outside Git. Only reviewed derivatives
+are allowed. Network practicals have screenshot support, not independently supplied
+raw scan/PCAP artifacts. No enterprise production readiness is claimed.
 
-Topics: cybersecurity, soc, siem, detection-engineering, threat-hunting,
-incident-response, mitre-attack, sysmon, linux, python, sqlite, security-operations,
-blue-team, cybersecurity-portfolio.
+## Remaining owner decisions
 
-## Authentication and commands ? DO NOT EXECUTE BEFORE OWNER APPROVAL
+- Inspect the final private repository pages and reviewed publication derivatives.
+- Review the exact historical lab-address/account examples supplied privately. These
+  remain in preserved history, although current guidance uses documentation examples.
+  No history rewrite or secret-value substitution was performed in historical commits.
+- Approve the final main commit and any later public visibility change explicitly.
+- After approved public visibility, run applicable standard-runner CI and review
+  Windows/Linux results and legitimate skips. No CI is to be dispatched while private
+  without a separate budget review and approval.
+- Enable and verify the planned Private Vulnerability Reporting route when public.
+- Approve final v0.1.0 tagging/release after CI and publication gates; rc tags stay fixed.
 
-GitHub CLI is unavailable; installed Git Credential Manager can use browser-based
-GitHub sign-in. Enter credentials only into the genuine GitHub authentication page,
-never into chat or a command. Do not request/export tokens, keys or MFA codes.
-From the isolated portfolio worktree, after the owner creates the empty private repo:
-
-~~~powershell
-git status --short --branch
-git rev-parse main
-git remote add origin https://github.com/S4mmy1604/AEGIS-CyberSOC-Lab.git
-git push -u origin main
-git push origin v0.1.0-rc.2
-~~~
-
-Push only explicit reviewed refs. Never --mirror, --all, --force or internal refs.
-No commands above were executed. Review private CI account allowances before manual
-dispatch. Inspect hosted Windows/Linux results and skips; do not claim success early.
-After owner approval of files/results, change visibility manually to public.
-Then enable Private Vulnerability Reporting and confirm it is available; it remains
-planned until actual configuration. Add a CI badge only when it represents real state.
-In the profile, select Customize your pins and choose the approved repository.
-
-## Evidence and remaining decisions
-
-The original SVG and 17 individually reviewed screenshot derivatives are candidate
-assets, including 12 README images. Their [catalogue](docs/portfolio/evidence-catalogue.md)
-and [checksums](docs/portfolio/publication-images.json) are public; 93 originals and
-private mappings remain outside Git. Nmap/tcpdump are screenshot-supported practicals,
-not independently verified raw scan/capture artifacts. All final derivatives were
-visually reviewed and metadata checked. Current Windows regression: 486 passed,
-zero failures/errors/skips, 30.263 seconds; hosted CI remains unexecuted.
-Historical commits retain old private-lab address examples; current published guides
-use documentation examples. They are not credentials; the owner must inspect this
-history disclosure before publication. No history rewrite was performed.
-
-Owner decisions remaining: approve the exact publication commit/inventory, private
-repository creation and explicit pushes, private-CI budget, later visibility change,
-and the exact reviewed screenshot derivatives in this candidate. Licence and Git identity are already approved.
+[Repository description/topics, CI, reporting and profile instructions](docs/publication/public-release.md).
+No passwords, tokens, private keys or MFA codes belong in commands or documentation.
+Push only reviewed explicit refs; never mirror, force-push or publish internal refs.

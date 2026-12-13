@@ -5,7 +5,7 @@
 **Automated Event Gathering and Investigation System**  
 Detect. Correlate. Investigate. Defend.
 
-Author: Swayam ? GitHub: S4mmy1604 ? Proposed repository: AEGIS-CyberSOC-Lab
+Author: Swayam | GitHub: S4mmy1604 | Repository: AEGIS-CyberSOC-Lab
 
 A Python standard-library SOC laboratory demonstrating Windows/Linux ingestion,
 explainable detections, authentication correlation and audited investigations.
@@ -93,7 +93,7 @@ The loopback dashboard has no enterprise authentication/RBAC or TLS. Findings
 are investigation leads, not proof of compromise. Risk is not attack probability.
 Case-linked alerts are immutable snapshots; current dispositions are separate.
 No production readiness, automatic containment or complete historical coverage
-is claimed. Original project code is MIT-licensed; applicable third-party notices remain separate. No remote publication has occurred.
+is claimed. Original project code is MIT-licensed; applicable third-party notices remain separate. The reviewed release candidate is published privately on GitHub; public visibility and the v0.1.0 release remain owner approval gates.
 
 ## Portfolio and reproducibility
 
@@ -103,6 +103,7 @@ is claimed. Original project code is MIT-licensed; applicable third-party notice
 - [Public evidence catalogue](docs/portfolio/evidence-catalogue.md)
 - [Five-minute synthetic demo](docs/recruiter-demo.md)
 - [Prepared CI and cost gates](docs/ci.md)
+- [Public release setup and owner checklist](docs/publication/public-release.md)
 
 AI assisted source implementation and documentation; Swayam personally performed
 the authorised VM, network-practical and analyst exercises. No hosted CI pass or
