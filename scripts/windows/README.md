@@ -1,3 +1,5 @@
+> Historical exporter guide, 13 December 2026. Older bypass commands are not current live guidance. See [current operations](../../docs/operations/current-guidance.md). Preserve policy and checkpoint identity.
+
 # Manual Sysmon export from the Windows VM
 
 `export-sysmon.ps1` targets Windows PowerShell **5.1** and runs exactly one bounded

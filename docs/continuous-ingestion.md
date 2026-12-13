@@ -1,3 +1,5 @@
+> Historical engineering/plan checkpoint: 13 December 2026. Original results remain below. For current scope see [Phase 6 summary](portfolio/phase6-validation.md) and [current operations](operations/current-guidance.md). Do not repeat historical deployment or simulation commands.
+
 # Historical migration procedure and continuous ingestion
 
 **Migration is complete.** The active database is `C:\AEGIS-Runtime\aegis.db`.

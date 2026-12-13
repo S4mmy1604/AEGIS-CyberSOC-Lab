@@ -1,3 +1,5 @@
+> Historical engineering/plan checkpoint: 13 December 2026. Original results remain below. For current scope see [Phase 6 summary](portfolio/phase6-validation.md) and [current operations](operations/current-guidance.md). Do not repeat historical deployment or simulation commands.
+
 # Phase 5 engineering completion — 13 December 2026
 
 Status: source implementation and isolated synthetic acceptance complete.

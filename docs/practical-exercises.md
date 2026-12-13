@@ -1,3 +1,5 @@
+> Historical engineering/plan checkpoint: 13 December 2026. Original results remain below. For current scope see [Phase 6 summary](portfolio/phase6-validation.md) and [current operations](operations/current-guidance.md). Do not repeat historical deployment or simulation commands.
+
 # Phase 2/3 practical exercises and deferred Phase 6 VM validation
 
 The LAPTOP synthetic exercises can run now. WIN-VM/KALI-VM sections are prepared
