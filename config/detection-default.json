@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "rules": {
+    "WIN-PS-001": {"enabled": true},
+    "WIN-LOG-001": {"enabled": true},
+    "WIN-RECOVERY-001": {"enabled": true},
+    "WIN-PROC-001": {"enabled": true},
+    "LIN-AUTH-001": {"enabled": true},
+    "LIN-AUTH-002": {"enabled": true, "threshold": 5, "window_seconds": 300},
+    "LIN-SUDO-001": {"enabled": true},
+    "LIN-SSH-001": {"enabled": true},
+    "CORR-AUTH-001": {"enabled": true, "threshold": 3, "window_seconds": 300},
+    "CORR-ENDPOINT-001": {"enabled": true, "window_seconds": 600},
+    "CORR-ACCOUNT-001": {"enabled": true, "window_seconds": 900}
+  },
+  "ssh_policy": {"trusted_networks": [], "denied_networks": [], "sensitive_accounts": ["root"]},
+  "account_aliases": {},
+  "suppressions": []
+}
