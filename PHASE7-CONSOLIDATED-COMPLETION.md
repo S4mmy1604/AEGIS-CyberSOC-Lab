@@ -7,7 +7,7 @@
 | 7.3 documentation and visual validation | PASS: ten diagrams rendered/inspected; original SVG light/dark review |
 | 7.4 technical report and evidence | PARTIAL PASS: report/case narratives complete; no screenshot originals supplied |
 | 7.5 reproducibility and CI preparation | PASS locally; hosted Windows/Linux CI remains unexecuted |
-| 7.6 security review and integration | Subject to final recorded checks and fast-forward completion |
+| 7.6 security review and integration | PASS for local security gates; fast-forward refs verified in the private summary |
 | 7.7 publication | Prepared; mandatory owner approval gate, no remote/push |
 
 The pinned private Mermaid 10.9.3 browser renderer completed all ten diagrams after
