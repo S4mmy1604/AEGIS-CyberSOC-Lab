@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>AEGIS · Local Security Operations</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to workspace</a>
+  <aside class="sidebar" aria-label="Application sidebar">
+    <a class="brand" href="#overview" aria-label="AEGIS SOC overview"><span class="brand-mark" aria-hidden="true">A</span><span>AEGIS<small>SECURITY OPERATIONS</small></span></a>
+    <div class="workspace-label">LOCAL WORKSPACE</div>
+    <nav aria-label="Main navigation">
+      <a href="#overview" data-page="overview"><span aria-hidden="true">◫</span>SOC Overview</a>
+      <a href="#alerts" data-page="alerts"><span aria-hidden="true">◇</span>Alert Management</a>
+      <a href="#cases" data-page="cases"><span aria-hidden="true">▤</span>Incident Investigation</a>
+      <a href="#hunt" data-page="hunt"><span aria-hidden="true">⌕</span>Threat Hunting</a>
+      <a href="#iocs" data-page="iocs"><span aria-hidden="true">◎</span>IOC Intelligence</a>
+      <a href="#rules" data-page="rules"><span aria-hidden="true">⌘</span>Rules &amp; ATT&amp;CK</a>
+      <a href="#health" data-page="health"><span aria-hidden="true">▥</span>System Health</a>
+    </nav>
+    <div class="sidebar-bottom"><span class="local-dot" aria-hidden="true"></span>LOCALHOST ONLY<p>Local audit attribution.<br>No enterprise authentication.</p><small id="build-label">Build information loading</small></div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar"><div><span class="eyebrow">AEGIS LAB / SOC CONSOLE</span><div class="connection"><span class="local-dot" aria-hidden="true"></span><span id="connection-label">Connecting to local backend</span></div></div><button id="refresh" class="button secondary" type="button">Refresh workspace</button></header>
+    <div id="dataset-banner" class="dataset-banner" role="status">Verifying the configured dataset. No operational acceptance is implied.</div>
+    <main id="main" tabindex="-1"><div class="loading" role="status">Loading local security workspace…</div></main>
+    <footer>Evidence stays on this computer. Findings are investigation candidates, not proof of compromise. Source event access is read-only.</footer>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
