@@ -1,3 +1,5 @@
+> Address values in this publication derivative use documentation examples, not the original lab network. Original Git history is preserved.
+
 > Historical engineering/plan checkpoint: 13 December 2026. Original results remain below. For current scope see [Phase 6 summary](portfolio/phase6-validation.md) and [current operations](operations/current-guidance.md). Do not repeat historical deployment or simulation commands.
 
 # Phase 1 consolidated deployment and acceptance
@@ -167,10 +169,10 @@ repeat incremental export, retaining every cursor, rather than replay old batche
 
 Record UTC time, exact markers and host max IDs from status before generating new
 events. In a **second LAPTOP console**, create one normal successful SSH session:
-`ssh kali@192.168.56.103 'printf "AEGIS_PHASE1_SSH\n"'`.
+`ssh kali@192.0.2.10 'printf "AEGIS_PHASE1_SSH\n"'`.
 Use the previously verified host key and interactive password/key authentication;
 never put credentials in a command. The marker is command output; correlate the
-server's `Accepted ... from 192.168.56.1` by time/account/source port, not by expecting
+server's `Accepted ... from 192.0.2.1` by time/account/source port, not by expecting
 that marker in the sshd authentication message. Do not disable host-key checks.
 
 On **KALI-VM**, run `date -u --iso-8601=seconds`, then
@@ -197,7 +199,7 @@ SELECT id,computer,timestamp_utc,command_line FROM events
 WHERE instr(command_line,'AEGIS_WINDOWS_PHASE1_') > 0 ORDER BY id DESC;
 SELECT id,hostname,timestamp_utc,category,message FROM linux_events
 WHERE (category='sudo' AND instr(message,'AEGIS_SUDO_PHASE1_') > 0)
-   OR (category='ssh' AND message LIKE '%Accepted %from 192.168.56.1 %')
+   OR (category='ssh' AND message LIKE '%Accepted %from 192.0.2.1 %')
 ORDER BY id DESC;
 SELECT id,timestamp_utc,category,message FROM linux_events
 WHERE category='pam' ORDER BY id DESC LIMIT 10;

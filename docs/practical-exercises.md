@@ -1,3 +1,5 @@
+> Address values in this publication derivative use documentation examples, not the original lab network. Original Git history is preserved.
+
 > Historical engineering/plan checkpoint: 13 December 2026. Original results remain below. For current scope see [Phase 6 summary](portfolio/phase6-validation.md) and [current operations](operations/current-guidance.md). Do not repeat historical deployment or simulation commands.
 
 # Phase 2/3 practical exercises and deferred Phase 6 VM validation
@@ -227,9 +229,9 @@ nonzero by design. Preserve the previously verified SSH host key.
 
 ```powershell
 [DateTime]::UtcNow.ToString('o')
-ssh -o StrictHostKeyChecking=yes -o NumberOfPasswordPrompts=1 -o PreferredAuthentications=password -o PubkeyAuthentication=no kali@192.168.56.103
-ssh -o StrictHostKeyChecking=yes -o NumberOfPasswordPrompts=1 -o PreferredAuthentications=password -o PubkeyAuthentication=no kali@192.168.56.103
-ssh -o StrictHostKeyChecking=yes -o NumberOfPasswordPrompts=1 -o PreferredAuthentications=password -o PubkeyAuthentication=no kali@192.168.56.103 'printf "AEGIS_PHASE6_SSH_SUCCESS\n"'
+ssh -o StrictHostKeyChecking=yes -o NumberOfPasswordPrompts=1 -o PreferredAuthentications=password -o PubkeyAuthentication=no kali@192.0.2.10
+ssh -o StrictHostKeyChecking=yes -o NumberOfPasswordPrompts=1 -o PreferredAuthentications=password -o PubkeyAuthentication=no kali@192.0.2.10
+ssh -o StrictHostKeyChecking=yes -o NumberOfPasswordPrompts=1 -o PreferredAuthentications=password -o PubkeyAuthentication=no kali@192.0.2.10 'printf "AEGIS_PHASE6_SSH_SUCCESS\n"'
 ```
 
 Use review-only thresholds of 2 for LIN-AUTH-002 and CORR-AUTH-001; default
