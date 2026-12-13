@@ -222,3 +222,22 @@ Desktop.ini
 
 # Original text-only branding source: no telemetry, scripts or remote resources.
 !/docs/portfolio/assets/aegis-wordmark.svg
+
+# Individually reviewed redacted screenshot derivatives only (Phase 7 final review).
+!/docs/portfolio/assets/screenshots/genuine-soc-overview.png
+!/docs/portfolio/assets/screenshots/powershell-risk.png
+!/docs/portfolio/assets/screenshots/powershell-assessments.png
+!/docs/portfolio/assets/screenshots/powershell-case-closed.png
+!/docs/portfolio/assets/screenshots/genuine-system-health.png
+!/docs/portfolio/assets/screenshots/tcp-handshake.png
+!/docs/portfolio/assets/screenshots/nmap-service-review.png
+!/docs/portfolio/assets/screenshots/ssh-correlation-risk.png
+!/docs/portfolio/assets/screenshots/ssh-primary-evidence.png
+!/docs/portfolio/assets/screenshots/ssh-repeated-failures.png
+!/docs/portfolio/assets/screenshots/ssh-case-closed.png
+!/docs/portfolio/assets/screenshots/ssh-alert-lifecycle.png
+!/docs/portfolio/assets/screenshots/cross-platform-bookmarks.png
+!/docs/portfolio/assets/screenshots/authentication-note-error.png
+!/docs/portfolio/assets/screenshots/powershell-alert-lifecycle.png
+!/docs/portfolio/assets/screenshots/synthetic-demo-overview.png
+!/docs/portfolio/assets/screenshots/synthetic-rule-catalogue.png

@@ -64,15 +64,34 @@ Cases combine linked alerts, bookmarks, hypotheses, findings, recommendations, o
 
 ## 16. Evidence preservation and audit integrity
 
+[Public evidence catalogue](portfolio/evidence-catalogue.md) records provenance and
+publication derivative hashes. Private mappings retain original hashes, source aliases,
+explicit crop/mask coordinates and individual review decisions. No original is modified.
+
+
 Case audit entries form a verified SHA256 chain and preserve immutable snapshot membership. Alert histories are versioned relational records, not signed hash chains. Reports retain link-time snapshots even after later alert resolution. An incorrect authentication note was clarified through an additive acceptance document; originals were not rewritten.
 
 ## 17. Dashboard
+
+![Genuine historical SOC review overview](portfolio/assets/screenshots/genuine-soc-overview.png)
+
+*Earlier 2,698-event snapshot; not the later 2,777-record acceptance total.*
+
+![Synthetic demonstration overview](portfolio/assets/screenshots/synthetic-demo-overview.png)
+
+*Separate SYNTHETIC exercise: 14 source events, 20 alerts. Not genuine attack evidence.*
+
+![Synthetic workspace rule catalogue](portfolio/assets/screenshots/synthetic-rule-catalogue.png)
+
+*Rule metadata in a synthetic workspace: 11 implemented rules, four with genuine
+alert evidence elsewhere; the catalogue does not prove 11 genuine validations.*
+
 
 Seven modules cover overview, alerts, investigations, hunting, IOC intelligence, rules and health. Loopback HTTP uses Host/Origin/session/CSRF controls and safe text rendering. These controls are not authentication/RBAC. Separate store reads are not one atomic transaction; source age is not a collector heartbeat.
 
 ## 18. Testing
 
-The 484-test baseline includes 472 prior regressions and 12 publication-policy tests. Tests use synthetic fixtures, temporary stores, mocked exporter/task harnesses and ephemeral loopback servers. Linux CI skips Windows-specific cases honestly. Hosted CI is prepared but has not run; no success badge is claimed.
+The preserved 484-test baseline includes 472 prior regressions and 12 publication-policy tests. Two additional checks now cover exact screenshot allowlisting and derivative checksum/metadata consistency. Tests use synthetic fixtures, temporary stores, mocked exporter/task harnesses and ephemeral loopback servers. Linux CI skips Windows-specific cases honestly. The screenshot candidate passed all 486 tests in 30.263 seconds with zero failures, errors or skips on Windows/Python 3.12.3. Hosted CI is prepared but has not run; no success badge is claimed.
 
 ## 19. Genuine operational validation
 
@@ -84,7 +103,17 @@ Resolved engineering work addressed overly broad PAM classification, journal sco
 
 ## 21. Network discovery and packet analysis
 
-The operator completed authorised Nmap discovery/service enumeration and tcpdump TCP-handshake analysis. No corresponding screenshot or raw scan/capture artifact was supplied at the inspected private-evidence path. These remain operator-attested; no screenshot-supported or independently verified packet result is claimed. No exercise was repeated.
+The operator completed authorised Nmap discovery/service enumeration and tcpdump TCP-handshake analysis. All 93 supplied screenshots were individually reviewed; 17 redacted derivatives were selected. The network practicals now have screenshot support, but raw scan/PCAP artifacts were not supplied. No exercise was repeated.
+
+![Operator Nmap discovery and service exposure review](portfolio/assets/screenshots/nmap-service-review.png)
+
+*Two discovered lab hosts; SSH exposed on the reviewed VM. The screenshot crop omits
+an additional localhost service comparison. Private IP/MAC details are masked.*
+
+![Operator tcpdump TCP handshake review](portfolio/assets/screenshots/tcp-handshake.png)
+
+*SYN, SYN-ACK, ACK and SSH banner exchange; screenshot support does not establish
+successful authentication or independently verify raw capture bytes.*
 
 ## 22. Security limits
 

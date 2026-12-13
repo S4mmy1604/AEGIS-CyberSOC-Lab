@@ -1,3 +1,8 @@
-# Reviewed original branding
+# Reviewed public assets
 
-Approved exact source asset: aegis-wordmark.svg. Original deterministic navy/cyan vector artwork, containing no telemetry, external resource, embedded bitmap or script. This exception permits no screenshots or other media. Genuine and synthetic evidence assets still require separate review.
+The original editable navy/cyan aegis-wordmark.svg and 17 individually reviewed
+redacted screenshot derivatives are exact-file exceptions. No folder-wide media
+exception is permitted. Originals, crop specifications and private mappings are not
+public assets. See the [catalogue](../evidence-catalogue.md) and
+[derivative checksums](../publication-images.json) before reuse. The two synthetic
+images must retain their labels; no evidence image is an unmodified original.

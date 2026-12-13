@@ -1,7 +1,7 @@
 # Authorised PowerShell Execution Investigation
 
 **Evidence class: redacted genuine laboratory narrative.** No raw report, original
-machine identifier, screenshot or source-event fingerprint is published here.
+machine identifier or source-event fingerprint is published here. Reviewed screenshot derivatives accompany this narrative.
 AI assisted engineering/documentation; Swayam performed the hands-on analyst review.
 
 ## Trigger and hypothesis
@@ -42,5 +42,30 @@ Why is encoding alone insufficient? What does process creation fail to prove?
 How does a genuine negative control improve confidence? Why preserve a valid
 detection of authorised activity as benign_positive rather than erase it?
 
-No screenshot was supplied for independent review. This text is derived from
-the verified private investigation, not a fabricated reconstruction of its UI.
+## Reviewed genuine screenshot evidence
+
+These publication copies preserve capture-time state and apply explicit masks.
+
+![WIN-PS-001 explains encoding and evasion risk](../assets/screenshots/powershell-risk.png)
+
+*Initial genuine alert: Medium 50, T1059.001; open v1 at capture, later resolved.*
+
+![Analyst hypotheses findings and recommendations](../assets/screenshots/powershell-assessments.png)
+
+*Human assessment separates harmless decoded intent from suspicious execution flags.*
+
+![Cross-platform original evidence bookmarks](../assets/screenshots/cross-platform-bookmarks.png)
+
+*Original source links include a genuine ordinary PowerShell negative control and
+an authorised sudo observation; private identities and unique markers are masked.*
+
+![Case closed benign positive version 11](../assets/screenshots/powershell-case-closed.png)
+
+*Case closure is separate from alert resolution.*
+
+![Actual PowerShell alert lifecycle through version 5](../assets/screenshots/powershell-alert-lifecycle.png)
+
+*Complete historical transitions, including reopening, remain visible. The final
+resolved v5 corresponds to the actual PowerShell environment, not Linux Alert #1.*
+
+See the [public evidence catalogue](../evidence-catalogue.md) for checksums and limits.

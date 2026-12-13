@@ -20,6 +20,4 @@ An incorrect analyst note was clarified through an additive acceptance document,
 without rewriting audit history or reopening cases. Report snapshots intentionally
 retain link-time state; current lifecycle verification is separate.
 
-Nmap and tcpdump exercises were operator-performed. Their private archive artifacts
-have not been independently inspected on the laptop. Other rule positives are
-synthetic regression coverage, not additional genuine attacks.
+Nmap and tcpdump exercises were operator-performed. Their supplied screenshots have now been inspected and redacted for the [public catalogue](evidence-catalogue.md); raw scan/PCAP artifacts were not supplied. Other rule positives remain synthetic coverage, not additional genuine attacks.

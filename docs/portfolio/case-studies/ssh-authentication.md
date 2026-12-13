@@ -51,4 +51,36 @@ retain link-time states; later current dispositions are separate evidence.
 
 This validates a controlled sequence, not every authentication format, production
 threshold or hostile campaign. Nmap/tcpdump practicals are distinct operator work.
-No screenshot or raw packet/scan artifact was available for independent inspection.
+Reviewed screenshot derivatives now support the narrative. No raw packet/scan artifact was supplied.
+
+## Reviewed genuine screenshot evidence
+
+![Repeated primary failures and PAM exclusion](../assets/screenshots/ssh-repeated-failures.png)
+
+*LIN-AUTH-002: explicit two-failure/300-second tuning; Medium 45.*
+
+![Failures followed by success](../assets/screenshots/ssh-correlation-risk.png)
+
+*CORR-AUTH-001: High 70, T1110.001 and T1021.004. Open v1 is historical.*
+
+![Primary SSH records and UTC chronology](../assets/screenshots/ssh-primary-evidence.png)
+
+*Read the UTC values: the table displays records 388, 394, 393 rather than time order.
+First failure to success spans 13.771514 seconds; identities are masked.*
+
+![Historical case closure version 15](../assets/screenshots/ssh-case-closed.png)
+
+*This capture predates final accepted v22 ownership. Its pending-owner text is
+preserved, not repainted or offered as final ownership evidence.*
+
+![Complete correlation alert lifecycle](../assets/screenshots/ssh-alert-lifecycle.png)
+
+*Versions 1-5 retain historical reopening and final resolution.*
+
+![Erroneous historical Linux alert resolution note](../assets/screenshots/authentication-note-error.png)
+
+*Documentation error, not a change in underlying Linux PAM evidence: the original
+PowerShell wording remains intact. A separately sealed acceptance addendum records
+the correction. This image is deliberately separate from the actual WIN-PS-001 alert.*
+
+[Catalogue and derivative checksums](../evidence-catalogue.md).

@@ -57,3 +57,12 @@ candidate/history. That scan does not prove authorship or legal ownership.
 Before adopting MIT, the owner must confirm rights to all original contributions
 and any employer/course obligations. Future copied code/assets need separate
 provenance and licence review. Private evidence is not relicensed by a code licence.
+
+## Reviewed screenshot derivatives
+
+Selected portfolio images contain user-captured application and terminal output,
+including Nmap, tcpdump, OpenSSH and operating-system interfaces. Tool names,
+trademarks and third-party interface/artwork rights remain with their owners.
+The original-code MIT grant does not relicense external tools or their artwork.
+No tool executables, private raw logs, packet captures or original screenshots
+are bundled. Redaction/provenance context is in the public evidence catalogue.

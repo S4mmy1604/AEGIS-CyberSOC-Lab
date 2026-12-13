@@ -1,0 +1,177 @@
+{
+  "schema_version": 1,
+  "reviewed_original_count": 93,
+  "readme_image_count": 12,
+  "images": [
+    {
+      "id": "PUB-01",
+      "file": "docs/portfolio/assets/screenshots/genuine-soc-overview.png",
+      "sha256": "c89d688413297a5dcbc2252ed8b370cf0b317d9cd71c66c1ec69d8c42a7431ef",
+      "bytes": 488811,
+      "caption": "Genuine review snapshot: 2,698 source records",
+      "provenance": "genuine laboratory investigation",
+      "readme": true,
+      "redaction": "Crop and opaque pixel masks where needed; labelled footer; no reconstructed evidence"
+    },
+    {
+      "id": "PUB-02",
+      "file": "docs/portfolio/assets/screenshots/powershell-risk.png",
+      "sha256": "4fcd0e685bcf9848579ead60bb1f035f5489fc9b3ae0435ab0cb1327bcf88feb",
+      "bytes": 426711,
+      "caption": "Genuine WIN-PS-001: explainable risk 50/100",
+      "provenance": "genuine laboratory investigation",
+      "readme": true,
+      "redaction": "Crop and opaque pixel masks where needed; labelled footer; no reconstructed evidence"
+    },
+    {
+      "id": "PUB-03",
+      "file": "docs/portfolio/assets/screenshots/powershell-assessments.png",
+      "sha256": "2d7eb952c90d99b91847e8c7f63ae767c6def89d46c4e26157a78ab323990846",
+      "bytes": 464451,
+      "caption": "Genuine analyst hypothesis, finding and recommendation",
+      "provenance": "genuine laboratory investigation",
+      "readme": true,
+      "redaction": "Crop and opaque pixel masks where needed; labelled footer; no reconstructed evidence"
+    },
+    {
+      "id": "PUB-04",
+      "file": "docs/portfolio/assets/screenshots/powershell-case-closed.png",
+      "sha256": "dc1ca15e6582019c4194c11a948a30655568afa55ca0295b836b28d69b565972",
+      "bytes": 581620,
+      "caption": "Genuine PowerShell case: closed benign positive, version 11",
+      "provenance": "genuine laboratory investigation",
+      "readme": true,
+      "redaction": "Crop and opaque pixel masks where needed; labelled footer; no reconstructed evidence"
+    },
+    {
+      "id": "PUB-05",
+      "file": "docs/portfolio/assets/screenshots/genuine-system-health.png",
+      "sha256": "e73d200a8f609e6a78b8b0ff543c10c25c31cf5e31269b7f9e36f0b90bf10502",
+      "bytes": 554150,
+      "caption": "Genuine historical health view: integrity and replay checks",
+      "provenance": "genuine laboratory investigation",
+      "readme": true,
+      "redaction": "Crop and opaque pixel masks where needed; labelled footer; no reconstructed evidence"
+    },
+    {
+      "id": "PUB-06",
+      "file": "docs/portfolio/assets/screenshots/tcp-handshake.png",
+      "sha256": "f20ebf80fb314daa54a569f52428c7ed426b17d40c6c3f5d913046881e79b2f2",
+      "bytes": 392180,
+      "caption": "Operator practical: TCP handshake and SSH banner exchange",
+      "provenance": "operator-performed network practical",
+      "readme": true,
+      "redaction": "Crop and opaque pixel masks where needed; labelled footer; no reconstructed evidence"
+    },
+    {
+      "id": "PUB-07",
+      "file": "docs/portfolio/assets/screenshots/nmap-service-review.png",
+      "sha256": "243a9b3be79d225d92d6dedb802694e669a97ec759838edc5db110e5ff1ad7d2",
+      "bytes": 212706,
+      "caption": "Operator practical: discovery and exposed SSH service review",
+      "provenance": "operator-performed network practical",
+      "readme": true,
+      "redaction": "Crop and opaque pixel masks where needed; labelled footer; no reconstructed evidence"
+    },
+    {
+      "id": "PUB-08",
+      "file": "docs/portfolio/assets/screenshots/ssh-correlation-risk.png",
+      "sha256": "1330b3fd3ab0c7f9333f22d4d8687738a403a4feba4b27a7a4fa36bd92fef679",
+      "bytes": 469023,
+      "caption": "Genuine CORR-AUTH-001: failures followed by success",
+      "provenance": "genuine laboratory investigation",
+      "readme": true,
+      "redaction": "Crop and opaque pixel masks where needed; labelled footer; no reconstructed evidence"
+    },
+    {
+      "id": "PUB-09",
+      "file": "docs/portfolio/assets/screenshots/ssh-primary-evidence.png",
+      "sha256": "e2628a02a0c22fd0c125ba36ee1608130b55175b51502849456428b1cce5c515",
+      "bytes": 262958,
+      "caption": "Genuine primary SSH records: two failures and one success",
+      "provenance": "genuine laboratory investigation",
+      "readme": true,
+      "redaction": "Crop and opaque pixel masks where needed; labelled footer; no reconstructed evidence"
+    },
+    {
+      "id": "PUB-10",
+      "file": "docs/portfolio/assets/screenshots/ssh-repeated-failures.png",
+      "sha256": "768b9ee198f0719d78aa1b1847e5834dc09bed4e22d3acdf4b674cfc20acc919",
+      "bytes": 418752,
+      "caption": "Genuine LIN-AUTH-002: PAM companions excluded",
+      "provenance": "genuine laboratory investigation",
+      "readme": true,
+      "redaction": "Crop and opaque pixel masks where needed; labelled footer; no reconstructed evidence"
+    },
+    {
+      "id": "PUB-11",
+      "file": "docs/portfolio/assets/screenshots/ssh-case-closed.png",
+      "sha256": "83d61c4c5e5f18343682c39962551b6ec853a38721baba556d99de15b3f116f7",
+      "bytes": 481489,
+      "caption": "Genuine SSH case: historical closed state, version 15",
+      "provenance": "genuine laboratory investigation",
+      "readme": true,
+      "redaction": "Crop and opaque pixel masks where needed; labelled footer; no reconstructed evidence"
+    },
+    {
+      "id": "PUB-12",
+      "file": "docs/portfolio/assets/screenshots/ssh-alert-lifecycle.png",
+      "sha256": "721a39b5dc910296ab41cf02b62f4a74830efa6ad7ca707055bda4b0b6571695",
+      "bytes": 631140,
+      "caption": "Genuine correlation alert: complete lifecycle through version 5",
+      "provenance": "genuine laboratory investigation",
+      "readme": true,
+      "redaction": "Crop and opaque pixel masks where needed; labelled footer; no reconstructed evidence"
+    },
+    {
+      "id": "PUB-13",
+      "file": "docs/portfolio/assets/screenshots/cross-platform-bookmarks.png",
+      "sha256": "922807957e03714cda0a70d8ccbfcfbb6f655278d5796be56749d119922d7b9b",
+      "bytes": 364772,
+      "caption": "Genuine bookmarks: source evidence retained separately",
+      "provenance": "genuine laboratory investigation",
+      "readme": false,
+      "redaction": "Crop and opaque pixel masks where needed; labelled footer; no reconstructed evidence"
+    },
+    {
+      "id": "PUB-14",
+      "file": "docs/portfolio/assets/screenshots/authentication-note-error.png",
+      "sha256": "2e205887998a8936c3b50ed6ca86e5ac0ee2894a4b18ec4c0cd76a781f9f6c1d",
+      "bytes": 222286,
+      "caption": "Historical documentation error: see correction addendum narrative",
+      "provenance": "genuine laboratory investigation",
+      "readme": false,
+      "redaction": "Crop and opaque pixel masks where needed; labelled footer; no reconstructed evidence"
+    },
+    {
+      "id": "PUB-15",
+      "file": "docs/portfolio/assets/screenshots/powershell-alert-lifecycle.png",
+      "sha256": "10000acd94e07e6370ee1b8342b7656fbdca337d4c642626791dfca34c865700",
+      "bytes": 592640,
+      "caption": "Genuine PowerShell alert: complete lifecycle through version 5",
+      "provenance": "genuine laboratory investigation",
+      "readme": false,
+      "redaction": "Crop and opaque pixel masks where needed; labelled footer; no reconstructed evidence"
+    },
+    {
+      "id": "PUB-16",
+      "file": "docs/portfolio/assets/screenshots/synthetic-demo-overview.png",
+      "sha256": "19d8ea1dfeb096cfa9d4351b7538ad49fe7191ff20228a10c1145a62c8cb0ee7",
+      "bytes": 568256,
+      "caption": "SYNTHETIC exercise: 14 events and 20 alerts",
+      "provenance": "synthetic",
+      "readme": false,
+      "redaction": "Crop and opaque pixel masks where needed; labelled footer; no reconstructed evidence"
+    },
+    {
+      "id": "PUB-17",
+      "file": "docs/portfolio/assets/screenshots/synthetic-rule-catalogue.png",
+      "sha256": "cdcc7ed7db1f9b432cb0bd23a24a125d94d46b316534ffd734a340f5d1d561cf",
+      "bytes": 588167,
+      "caption": "SYNTHETIC workspace: rule catalogue, not genuine validation of all rules",
+      "provenance": "synthetic",
+      "readme": false,
+      "redaction": "Crop and opaque pixel masks where needed; labelled footer; no reconstructed evidence"
+    }
+  ]
+}

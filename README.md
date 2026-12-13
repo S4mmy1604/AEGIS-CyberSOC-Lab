@@ -31,9 +31,60 @@ six resolved alerts, two closed benign-positive cases, 33 case audit records,
 Duplicate fingerprint groups: zero. Phase 6 laboratory operational acceptance: PASS.
 One historical non-authentication PAM false positive remains preserved.
 
-The Phase 7.2 regression baseline is 484 passing tests. No CI/build badge is
+The preserved Phase 7.2 baseline is 484 tests; the screenshot candidate passes **486 tests** after two additional publication-policy regressions. No CI/build badge is
 claimed. Genuine evidence remains private; synthetic coverage is labelled.
-Nmap/tcpdump practicals were operator-performed and await separate evidence review.
+Nmap/tcpdump practicals were operator-performed; reviewed redacted screenshots now support them. Raw scan and packet-capture artifacts were not supplied.
+
+## Inside the laboratory
+
+These are **reviewed redacted copies of genuine historical captures**, not recreated
+screens or evidence of an unauthorised compromise. Crops, opaque masks and labelled
+footers protect private identities. Click an image for readable full resolution.
+The overview is the earlier **2,698-event PowerShell review snapshot**; the accepted
+combined dataset later reached 2,777. Lifecycle versions shown are capture-time states.
+
+[![Genuine SOC overview: Windows and Linux review sources](docs/portfolio/assets/screenshots/genuine-soc-overview.png)](docs/portfolio/assets/screenshots/genuine-soc-overview.png)
+
+*SOC triage: cross-platform visibility, prioritisation and explicit local trust boundaries.*
+
+| PowerShell triage | SSH failure-to-success correlation |
+|---|---|
+| [![WIN-PS-001 risk factors and ATT&CK mapping](docs/portfolio/assets/screenshots/powershell-risk.png)](docs/portfolio/assets/screenshots/powershell-risk.png) | [![CORR-AUTH-001 genuine authentication sequence](docs/portfolio/assets/screenshots/ssh-correlation-risk.png)](docs/portfolio/assets/screenshots/ssh-correlation-risk.png) |
+| Explainable Medium 50 risk; encoding plus an evasion indicator requires context. | High 70 lead; two primary failures then success under explicit 2/300-second review tuning. |
+
+<details>
+<summary><strong>Explore the evidence workflow and operator network practicals (9 more images)</strong></summary>
+
+| Repeated failures | Original authentication observations |
+|---|---|
+| [![LIN-AUTH-002 excludes PAM companions](docs/portfolio/assets/screenshots/ssh-repeated-failures.png)](docs/portfolio/assets/screenshots/ssh-repeated-failures.png) | [![Two primary SSH failures and accepted password record](docs/portfolio/assets/screenshots/ssh-primary-evidence.png)](docs/portfolio/assets/screenshots/ssh-primary-evidence.png) |
+| Threshold reasoning excludes PAM companion records. | UTC times preserved; display order is not chronological. Private account/source values are masked. |
+
+| Analyst reasoning | PowerShell case closure |
+|---|---|
+| [![Append-only hypothesis finding and recommendation](docs/portfolio/assets/screenshots/powershell-assessments.png)](docs/portfolio/assets/screenshots/powershell-assessments.png) | [![PowerShell closed benign-positive case version 11](docs/portfolio/assets/screenshots/powershell-case-closed.png)](docs/portfolio/assets/screenshots/powershell-case-closed.png) |
+| Separate observations, hypothesis, findings and recommendations. | Valid detection of an authorised exercise; no compromise established. |
+
+| SSH case closure | Alert lifecycle |
+|---|---|
+| [![Historical SSH case closed at version 15](docs/portfolio/assets/screenshots/ssh-case-closed.png)](docs/portfolio/assets/screenshots/ssh-case-closed.png) | [![Correlation alert history through final resolved version 5](docs/portfolio/assets/screenshots/ssh-alert-lifecycle.png)](docs/portfolio/assets/screenshots/ssh-alert-lifecycle.png) |
+| Historical v15 still says owner pending; final accepted v22 has assigned ownership. | All transitions retained, including historical reopening; this integration made no lifecycle changes. |
+
+| Integrity and replay visibility | Authorised service enumeration |
+|---|---|
+| [![Genuine historical integrity and zero duplicate alert groups](docs/portfolio/assets/screenshots/genuine-system-health.png)](docs/portfolio/assets/screenshots/genuine-system-health.png) | [![Operator Nmap discovery and SSH service review](docs/portfolio/assets/screenshots/nmap-service-review.png)](docs/portfolio/assets/screenshots/nmap-service-review.png) |
+| Earlier review-store integrity and replay checks; not a collector heartbeat. | Screenshot-supported discovery of two hosts and review of SSH exposure; no raw scan file supplied. |
+
+[![Operator tcpdump SYN SYN-ACK ACK and SSH banner exchange](docs/portfolio/assets/screenshots/tcp-handshake.png)](docs/portfolio/assets/screenshots/tcp-handshake.png)
+
+*Packet interpretation: SYN, SYN-ACK, ACK and SSH banner exchange. Endpoint columns
+are redacted. This screenshot does not independently verify a raw PCAP or establish
+a successful authenticated session.*
+
+</details>
+
+[Evidence catalogue and derivative checksums](docs/portfolio/evidence-catalogue.md)
+explain provenance, historical states and the two separately labelled synthetic images.
 
 ## Boundaries
 
@@ -55,4 +106,4 @@ is claimed. Original project code is MIT-licensed; applicable third-party notice
 
 AI assisted source implementation and documentation; Swayam personally performed
 the authorised VM, network-practical and analyst exercises. No hosted CI pass or
-unavailable screenshot evidence is claimed.
+unreviewed screenshot evidence is claimed.

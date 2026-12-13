@@ -1,3 +1,5 @@
+> Historical Phase 7.2 planning checkpoint, preserved. Current screenshot review and release status: [publication readiness](../../PUBLICATION-READINESS.md) and [evidence catalogue](../portfolio/evidence-catalogue.md).
+
 # Phase 7.2 ? local publication preparation
 
 Project: **AEGIS CyberSOC Lab**  

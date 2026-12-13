@@ -4,6 +4,9 @@ No fixture file contains genuine telemetry. No active repository config/index,
 runtime database, deployed checkpoint, dashboard or exporter is modified.
 """
 import os
+import hashlib
+import json
+import struct
 import shutil
 import subprocess
 import tempfile
@@ -128,6 +131,47 @@ class PublicationIgnoreTests(unittest.TestCase):
                           "docs/portfolio/assets/EVIDENCE-INVENTORY.json",
                           "docs/portfolio/assets/current-alert-dispositions.json",
                           "docs/portfolio/assets/verified-alerts.json"])
+
+    def test_reviewed_image_allowlist_does_not_allow_neighbours(self):
+        catalogue = json.loads((POLICY.parent / "docs/portfolio/publication-images.json").read_text())
+        paths = [row["file"] for row in catalogue["images"]]
+        self.assertEqual(len(paths), len(set(paths)))
+        active = [line[1:] for line in POLICY.read_text().splitlines()
+                  if line.startswith("!/docs/portfolio/assets/screenshots/")]
+        self.assertEqual(set(active), {"/" + path for path in paths})
+        self.check_paths(paths, ignored=False)
+        neighbours = []
+        for path in paths:
+            item = Path(path)
+            neighbours.extend([path + ".original.png", str(item.with_suffix(".jpg")),
+                               str(item.parent / "unreviewed" / item.name),
+                               "other/" + item.name])
+        self.check_paths(neighbours)
+
+    def test_public_image_receipts_and_metadata_are_consistent(self):
+        catalogue = json.loads((POLICY.parent / "docs/portfolio/publication-images.json").read_text())
+        rows = catalogue["images"]
+        self.assertEqual(sum(bool(row["readme"]) for row in rows), catalogue["readme_image_count"])
+        for row in rows:
+            with self.subTest(image=row["id"]):
+                relative = Path(row["file"])
+                self.assertFalse(relative.is_absolute())
+                self.assertNotIn("..", relative.parts)
+                self.assertEqual(relative.parts[:4], ("docs", "portfolio", "assets", "screenshots"))
+                data = (POLICY.parent / relative).read_bytes()
+                self.assertEqual(len(data), row["bytes"])
+                self.assertEqual(hashlib.sha256(data).hexdigest(), row["sha256"])
+                self.assertEqual(data[:8], b"\x89PNG\r\n\x1a\n")
+                # Fresh canvas PNGs must not carry EXIF, text, profiles or trailing originals.
+                offset = 8
+                chunks = []
+                while offset < len(data):
+                    size = struct.unpack_from(">I", data, offset)[0]
+                    chunks.append(data[offset + 4:offset + 8])
+                    offset += size + 12
+                self.assertEqual(offset, len(data))
+                self.assertTrue(set(chunks) <= {b"IHDR", b"IDAT", b"IEND", b"sRGB"})
+                self.assertEqual(chunks[-1], b"IEND")
 
     def test_backups_editor_files_and_receipts_stay_private(self):
         self.check_paths(["backup/source.json", "backups/source.json", "source.zip",
