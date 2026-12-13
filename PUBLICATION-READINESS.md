@@ -1,6 +1,6 @@
 # Publication approval gate
 
-Local source candidate: main at tag v0.1.0-rc.1 after approved fast-forward integration.
+Local source candidate: main at tag v0.1.0-rc.2 after approved fast-forward integration.
 Exact commit/file hashes and complete tracked inventory are in the private verification
 summary supplied to the owner. No remote or push is authorised by this document.
 
@@ -32,7 +32,7 @@ git status --short --branch
 git rev-parse main
 git remote add origin https://github.com/S4mmy1604/AEGIS-CyberSOC-Lab.git
 git push -u origin main
-git push origin v0.1.0-rc.1
+git push origin v0.1.0-rc.2
 ~~~
 
 Push only explicit reviewed refs. Never --mirror, --all, --force or internal refs.
@@ -45,13 +45,17 @@ In the profile, select Customize your pins and choose the approved repository.
 
 ## Evidence and remaining decisions
 
-Only the original SVG branding is an approved source asset. Genuine screenshot
-candidates: none supplied, none published. The technical/case narratives are labelled
-redacted derivatives; originals and private reports remain outside Git.
+The original SVG and 17 individually reviewed screenshot derivatives are candidate
+assets, including 12 README images. Their [catalogue](docs/portfolio/evidence-catalogue.md)
+and [checksums](docs/portfolio/publication-images.json) are public; 93 originals and
+private mappings remain outside Git. Nmap/tcpdump are screenshot-supported practicals,
+not independently verified raw scan/capture artifacts. All final derivatives were
+visually reviewed and metadata checked. Current Windows regression: 486 passed,
+zero failures/errors/skips, 30.263 seconds; hosted CI remains unexecuted.
 Historical commits retain old private-lab address examples; current published guides
 use documentation examples. They are not credentials; the owner must inspect this
 history disclosure before publication. No history rewrite was performed.
 
 Owner decisions remaining: approve the exact publication commit/inventory, private
 repository creation and explicit pushes, private-CI budget, later visibility change,
-and any future screenshot derivatives. Licence and Git identity are already approved.
+and the exact reviewed screenshot derivatives in this candidate. Licence and Git identity are already approved.
