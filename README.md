@@ -1,20 +1,51 @@
 # CyberSOC: AEGIS Lab
 
-Phase 1 file-based security telemetry ingestion using Python 3.12 standard library
-and Windows PowerShell 5.1. Genuine Sysmon process events and Kali journal
-SSH/sudo/PAM records use separate normalization, tables and batch checkpoints.
+Local SOC engineering using Python 3.12 standard library and Windows PowerShell
+5.1: file-based Windows/Linux ingestion, detection, persistent alerts,
+investigations and a seven-page localhost dashboard. Genuine Sysmon and Kali
+SSH/sudo/PAM records retain separate normalization, tables and batch checkpoints.
 
 Start with [the Phase 1 engineering report](docs/phase1-completion.md),
 [consolidated deployment, rollback and acceptance](docs/phase1-acceptance.md),
 [Phase 2 detection report](docs/phase2-completion.md),
 [Phase 3 alerting report](docs/phase3-completion.md), and
-[architecture](docs/architecture.md). **419 automated tests pass**, including the
-339 prior-phase regressions. Phase 1 deployment and genuine operational acceptance are deferred
+[architecture](docs/architecture.md). **472 automated tests pass**, including all
+419 Phase 1–4 regressions. Phase 1 deployment and genuine operational acceptance are deferred
 to Phase 6; the runtime DB, collector, exporters and cursors remain untouched.
 
 Phase 2/3 add offline Windows/Linux detection, configurable rules/suppressions,
 source-time correlation and separate persistent alerts with evidence, risk,
 lifecycle and execution history. They do not run automatically inside the collector.
+
+## Phase 5: local SOC dashboard
+
+The dashboard reuses the existing APIs for overview, alert triage, incident cases,
+threat hunting, IOC matching, rules/ATT&CK and system health. It binds only to
+localhost, keeps source events read-only and uses explicit version/audit checks
+for alert/case changes. No packages or frontend build tools are required.
+
+LAPTOP — VS Code PowerShell (creates a NEW isolated synthetic exercise):
+
+```powershell
+$ErrorActionPreference = 'Stop'
+Set-Location -LiteralPath "$env:USERPROFILE\OneDrive\Desktop\CyberSOC-AEGIS-Lab"
+$py = (Resolve-Path -LiteralPath '.\.venv\Scripts\python.exe').Path
+$dashboardLab = Join-Path $env:LOCALAPPDATA ('AEGIS-Exercises\phase5-' + [guid]::NewGuid().ToString('N'))
+Write-Host "Save this exercise path: $dashboardLab"
+& $py -B -m backend.app.dashboard --exercise-dir $dashboardLab --init-exercise --port 8765
+if ($LASTEXITCODE -ne 0) { throw 'Dashboard startup failed; inspect the error above' }
+```
+
+Open **http://127.0.0.1:8765/**. Expect 14 synthetic source events, 20 alerts,
+11 rules, one seeded case, two IOCs and seven IOC observations. Ctrl+C stops the
+foreground dashboard. Restart the same exercise with `--exercise-dir $dashboardLab`
+and omit `--init-exercise`; existing stores/reports remain intact.
+
+See [all seven dashboard exercises and screenshot requirements](docs/phase5-practical-exercises.md),
+[dashboard architecture/security boundaries](docs/phase5-architecture.md) and
+[actual test/browser results](docs/phase5-completion.md). Local session/CSRF
+protection is not enterprise authentication or RBAC. Genuine validation remains
+pending Phase 6; no live collector/exporter changes are part of this launch.
 
 ## Phase 2/3: isolated detection and alerts
 
@@ -73,8 +104,8 @@ $case = & $py -B -m backend.app.investigate --db "$lab\cases.db" link-alert $cas
 All edits require audit attribution and expected_version. Cases retain verified
 snapshots after source archival; resolution does not modify linked alerts. IOC
 observations do not prove network contact or compromise. Reports require new
-private output directories and preserve synthetic labels. No Phase 5 dashboard,
-listener, automated escalation/response or live deployment is introduced.
+private output directories and preserve synthetic labels. These CLI interfaces
+also support Phase 5. No automated escalation/response or live deployment occurs.
 
 ## Existing runtime paths
 
@@ -103,8 +134,8 @@ Run from the project root with the existing virtual environment:
 .\.venv\Scripts\python.exe -B -m backend.app.database --db C:\AEGIS-Runtime\aegis.db recent --limit 5
 ```
 
-419 tests use isolated stores/checkpoints and clearly synthetic fixtures, including
-all 339 prior-phase regressions (and their original 170 Phase 1 tests). Status
+472 tests use isolated stores/checkpoints and clearly synthetic fixtures, including
+all 419 prior-phase regressions (and their original 170 Phase 1 tests). Status
 reads integrity, both sources' counts, checkpoint counts and duplicate groups in
 one read-only transaction. Database count/recent are Windows-only read queries.
 No automated test modifies live evidence, VM settings or scheduled tasks.
@@ -166,5 +197,6 @@ files into production as a repair. No historical rows are changed by this sprint
 
 Databases/sidecars, checkpoints, private raw logs, credentials, backups and original
 screenshots remain outside Git. Phase 2/3 alerting means local persistent findings;
-there is no notification delivery, network listener, scheduled detection, automated
-response or dashboard. Phase 4 source engineering is complete; Phase 5 is not started. Nothing is deployed or pushed.
+there is no notification delivery, scheduled detection or automated response.
+Phase 5 source engineering is complete with an explicit localhost dashboard;
+genuine operational acceptance is pending Phase 6. Nothing is deployed or pushed.

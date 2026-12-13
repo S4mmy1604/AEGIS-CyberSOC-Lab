@@ -171,4 +171,3 @@ class DashboardStaticIntegrationTests(DashboardFixture, unittest.TestCase):
             self.assertGreater(len(asset), 1000)
             self.assertIn("text/", headers["content-type"])
             self.assertIn("nosniff", headers["x-content-type-options"])
-

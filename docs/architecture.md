@@ -1,7 +1,9 @@
-# AEGIS architecture: ingestion, detection, alerts and investigations
+# AEGIS architecture: ingestion, detection, alerts, investigations and dashboard
 
 Python 3.12 standard library only. Phase 2/3/4 are offline CLI/library layers.
 Phase 4 case/hunting/report contracts are documented in [its architecture](phase4-architecture.md).
+Phase 5 adds a local standard-library HTTP adapter and browser UI; see
+[dashboard architecture and security boundaries](phase5-architecture.md).
 Phase 1 deployment and all genuine operational acceptance are deferred to Phase 6.
 The existing collector is not connected to the new detection engine automatically.
 
@@ -27,6 +29,9 @@ flowchart LR
     E -->|read-only hunting| P4
     P4 --> P4DB[(Separate case and IOC SQLite)]
     P4DB --> P4R[UTC timeline and Markdown/JSON reports]
+    UI[Local SOC dashboard: 127.0.0.1] -->|read-only| A
+    UI -->|explicit versioned triage| H
+    UI -->|existing case, hunt and IOC APIs| P4
 ```
 
 The diagram describes supported interfaces, not an automatic running workflow.
@@ -193,5 +198,7 @@ source archival in its immutable snapshot; no cross-database foreign key is assu
 
 Phase 4 now provides versioned cases, notes, bookmarks, read-only hunting, local
 IOC matching and reports without changing source identity. See its separate
-architecture and completion report. No notification delivery, authentication
-service, network listener, Phase 5 dashboard or automated response is implemented.
+architecture and completion report. Phase 5 now presents these APIs through a
+localhost-only dashboard with Host/Origin/CSRF checks and safe text rendering.
+No notification delivery, enterprise authentication service or automated response
+is implemented. Genuine deployment/acceptance remains deferred to Phase 6.
