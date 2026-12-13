@@ -101,7 +101,7 @@ def search(database, *, source=None, endpoint=None, account=None, ip=None, proce
             raise ValueError("Search filters must be nonempty strings")
     if source is not None and source not in ("windows_sysmon", "linux_journal"):
         raise ValueError("Unknown event source")
-    if event_type is not None and event_type not in ("process_creation", "auth_failure", "auth_success", "sudo_command", "journal_auth"):
+    if event_type is not None and event_type not in ("process_creation", "auth_failure", "auth_success", "sudo_command", "journal_record"):
         raise ValueError("Unknown event type")
     ip_value = indicator("ip", ip) if ip is not None else None
     hash_value = indicator("hash", hash) if hash is not None else None
@@ -111,7 +111,7 @@ def search(database, *, source=None, endpoint=None, account=None, ip=None, proce
     matches = []
     for event in events:
         kind = ("process_creation" if event.source == "windows_sysmon" else
-                "auth_" + event.outcome if event.outcome else "sudo_command" if event.command_line else "journal_auth")
+                "auth_" + event.outcome if event.outcome else "sudo_command" if event.command_line else "journal_record")
         if source and event.source != source or event_type and kind != event_type:
             continue
         if endpoint and endpoint.casefold() not in {(event.endpoint or "").casefold(), (event.hostname or "").casefold()}:

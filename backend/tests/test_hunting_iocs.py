@@ -9,6 +9,8 @@ from unittest.mock import patch
 from backend.app.database import import_events
 from backend.app.investigation import hunting, iocs
 from backend.tests.detection_fixtures import windows_source
+from backend.tests.detection_fixtures import linux
+from backend.app.detection.models import canonical, utc
 from backend.tests.investigation_fixtures import InvestigationFixture
 
 
@@ -37,7 +39,7 @@ class HuntingTests(InvestigationFixture, unittest.TestCase):
         self.assertEqual(hunting.search(self.source, command_line="%_")["total"], 0)
 
     def test_event_types(self):
-        for name, count in (("process_creation", 5), ("auth_failure", 5), ("auth_success", 1), ("sudo_command", 2), ("journal_auth", 1)):
+        for name, count in (("process_creation", 5), ("auth_failure", 5), ("auth_success", 1), ("sudo_command", 2), ("journal_record", 1)):
             self.assertEqual(hunting.search(self.source, event_type=name)["total"], count)
 
     def test_pagination_is_stable_with_total(self):
@@ -85,6 +87,18 @@ class HuntingTests(InvestigationFixture, unittest.TestCase):
             connection.execute("UPDATE events SET source_json='{' WHERE id=1")
         with self.assertRaisesRegex(ValueError, "no partial hunt"):
             hunting.search(self.source)
+
+    def test_legacy_pam_false_positive_is_huntable_without_authentication_claim(self):
+        event = linux(100, _COMM="systemd", SYSLOG_IDENTIFIER="systemd", MESSAGE="SYNTHETIC systemd startup (+PAM +AUDIT)")
+        with closing(sqlite3.connect(self.source)) as connection, connection:
+            connection.execute("""INSERT INTO linux_events
+                (event_source,category,journal_cursor,original_json,ingested_at_utc,fingerprint)
+                VALUES ('linux_journal','pam',?,?,?,?)""",
+                (event.original["__CURSOR"], canonical(event.original), utc(event.time), event.fingerprint))
+        result = hunting.search(self.source, fingerprint=event.fingerprint)
+        self.assertEqual(result["events"][0]["event_type"], "journal_record")
+        self.assertIsNone(result["events"][0]["outcome"])
+        self.assertEqual(hunting.search(self.source, event_type="auth_failure")["total"], 5)
 
 
 class IOCTests(InvestigationFixture, unittest.TestCase):
