@@ -5,9 +5,9 @@ S4mmy1604/AEGIS-CyberSOC-Lab. The remote repository has not been created or conf
 
 ## Current approval boundary
 
-Phase 7.2 prepares local publication protections only. Root README replacement,
-runbook reconciliation, redacted evidence publication, CI, branch integration
-and GitHub publication require their later approvals. The owner approved MIT for original code they have rights to license; root LICENSE applies. Third-party terms remain separate.
+Consolidated Phase 7 local documentation, synthetic validation and safe integration
+are authorised. Remote creation, push and visibility changes retain an explicit
+owner approval gate. The owner approved MIT for original code they have rights to license; root LICENSE applies. Third-party terms remain separate.
 
 ## Safe changes
 

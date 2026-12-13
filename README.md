@@ -43,3 +43,16 @@ are investigation leads, not proof of compromise. Risk is not attack probability
 Case-linked alerts are immutable snapshots; current dispositions are separate.
 No production readiness, automatic containment or complete historical coverage
 is claimed. Original project code is MIT-licensed; applicable third-party notices remain separate. No remote publication has occurred.
+
+## Portfolio and reproducibility
+
+- [Technical project report](docs/technical-report.md)
+- [PowerShell case study](docs/portfolio/case-studies/authorised-powershell.md)
+- [SSH correlation case study](docs/portfolio/case-studies/ssh-authentication.md)
+- [Public evidence catalogue](docs/portfolio/evidence-catalogue.md)
+- [Five-minute synthetic demo](docs/recruiter-demo.md)
+- [Prepared CI and cost gates](docs/ci.md)
+
+AI assisted source implementation and documentation; Swayam personally performed
+the authorised VM, network-practical and analyst exercises. No hosted CI pass or
+unavailable screenshot evidence is claimed.
