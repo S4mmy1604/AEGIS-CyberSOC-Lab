@@ -1,30 +1,31 @@
-# v0.1.0 ? prepared public release notes (DRAFT, not released)
+# v0.1.0 ? AEGIS CyberSOC Lab
 
-AEGIS CyberSOC Lab ? Automated Event Gathering and Investigation System.
-Detect. Correlate. Investigate. Defend.
+Automated Event Gathering and Investigation System. Detect. Correlate. Investigate. Defend.
 
-- Standard-library Python 3.12 Windows Sysmon/Linux journald collection, source
-  normalization, transactional SQLite storage, stable fingerprints and replay protection.
-- Eleven configurable detection/correlation rules with explainable risk and ATT&CK
-  mappings; four have genuine alert evidence, all eleven have synthetic coverage.
-- Versioned alerts, audited cases, read-only hunting, local IOC matching and seven
-  localhost dashboard modules. Safe synthetic demonstration included.
-- Laboratory acceptance: 2,777 genuine source records, six resolved alerts, two
-  closed benign-positive investigations and zero duplicate fingerprint groups.
-- Original branding, ten architecture diagrams, 17 labelled/redacted screenshot
-  derivatives, technical report and two authorised-activity case studies.
-- Recorded local regression: 486 passed, zero failures/errors/skips. Hosted CI is
-  pending; no hosted pass or production readiness is claimed.
-- MIT for authorised original code; applicable third-party/ATT&CK notices preserved.
+- Python 3.12 standard-library Windows Sysmon/Linux journald collection and SQLite
+  storage with source-preserving normalization, stable fingerprints and replay protection.
+- Eleven configurable detection/correlation rules, explainable risk and ATT&CK mappings;
+  four rules have genuine alert evidence, all eleven have synthetic regression coverage.
+- Versioned alerts, audited investigations, read-only hunting, local IOCs and seven
+  loopback dashboard modules. Safe synthetic demonstration included.
+- Accepted laboratory dataset: 2,777 genuine source records; six resolved alerts,
+  two closed benign-positive investigations; zero duplicate fingerprint groups.
+- Original branding, ten diagrams, 17 reviewed/redacted screenshots, technical report
+  and two authorised-activity case studies. Private originals are excluded.
+- Hosted standard-runner CI passed: Windows 486 tests; Ubuntu 486 run with 13 legitimate
+  Windows-only skips. The release links the exact final-commit run and results.
+- Initial Windows CI revealed two 8.3/long-path assertion mismatches. Test expectations
+  now compare canonical paths; no runtime code, checkpoint logic or fingerprints changed.
+- MIT for authorised original code; third-party and MITRE ATT&CK attribution retained.
 
-Known limits: local single-operator trust, no enterprise authentication/TLS/HA or
-continuous detection scheduling; historical journal coverage gaps remain unassessed.
-Network practicals are screenshot-supported, not raw capture verification. Private
-originals and sealed acceptance evidence are excluded. AI-assisted implementation is
-separate from Swayam's personally performed analyst and VM exercises.
+Limits: educational single-operator laboratory, no enterprise authentication/TLS/HA,
+automatic containment or continuous detection scheduler. Historical journal coverage
+gaps remain unassessed. Network practicals are screenshot-supported, not raw PCAP
+verification. AI-assisted implementation is distinguished from Swayam's hands-on work.
 
-No v0.1.0 tag or GitHub release has been created. Final owner approval and applicable
-hosted validation remain required. Existing rc tags remain unchanged.
+Existing release-candidate tags and historical commits remain unchanged. No private
+telemetry, databases, checkpoints, original reports/screenshots or audit packages are
+release attachments. Final release publication requires successful exact-commit CI.
 
 ---
 

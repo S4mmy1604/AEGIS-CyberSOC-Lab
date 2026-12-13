@@ -1,7 +1,7 @@
 # Public release setup ? owner approval required
 
-The repository remains private. These are prepared manual instructions, not actions
-already executed. Do not expose operational dashboards or attach private evidence.
+The repository is public following explicit owner approval. Description/topics and
+Private Vulnerability Reporting were configured and verified through GitHub APIs. Do not expose operational dashboards or attach private evidence.
 
 ## Repository About description and topics
 
@@ -9,7 +9,7 @@ Description:
 
 > A Python-based, multi-platform SOC laboratory featuring Windows and Linux telemetry ingestion, MITRE ATT&CK detection engineering, alert correlation, threat hunting, incident investigation and an interactive SOC dashboard.
 
-Topics (prepared, not applied):
+Topics (configured):
 
 `cybersecurity`, `soc`, `siem`, `detection-engineering`, `threat-hunting`,
 `incident-response`, `mitre-attack`, `sysmon`, `linux`, `python`, `sqlite`,
@@ -32,7 +32,7 @@ After separately approved public visibility, open Settings ? Security and qualit
 Advanced Security ? Private vulnerability reporting ? Enable. Confirm the Security
 Advisories page offers **Report a vulnerability** before describing the route as active.
 Do not enable unrelated paid security products. Do not post genuine logs or secrets
-in public issues. Reporting remains planned until verified.
+in public issues. Reporting was verified enabled during publication.
 [Official instructions](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/configure-vulnerability-reporting/configure-for-a-repository).
 
 ## Pin to S4mmy1604's profile

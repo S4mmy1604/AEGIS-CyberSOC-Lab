@@ -1,5 +1,7 @@
 # AEGIS CyberSOC Lab
 
+[![Synthetic regression](https://github.com/S4mmy1604/AEGIS-CyberSOC-Lab/actions/workflows/tests.yml/badge.svg?branch=main&event=workflow_dispatch)](https://github.com/S4mmy1604/AEGIS-CyberSOC-Lab/actions/workflows/tests.yml)
+
 ![Original AEGIS wordmark](docs/portfolio/assets/aegis-wordmark.svg)
 
 **Automated Event Gathering and Investigation System**  
@@ -31,8 +33,7 @@ six resolved alerts, two closed benign-positive cases, 33 case audit records,
 Duplicate fingerprint groups: zero. Phase 6 laboratory operational acceptance: PASS.
 One historical non-authentication PAM false positive remains preserved.
 
-The preserved Phase 7.2 baseline is 484 tests; the screenshot candidate passes **486 tests** after two additional publication-policy regressions. No CI/build badge is
-claimed. Genuine evidence remains private; synthetic coverage is labelled.
+The preserved Phase 7.2 baseline is 484 tests; the screenshot candidate passes **486 tests** after two additional publication-policy regressions. Hosted Windows and Ubuntu validation passed; the badge links to actual manual runs. Genuine evidence remains private; synthetic coverage is labelled.
 Nmap/tcpdump practicals were operator-performed; reviewed redacted screenshots now support them. Raw scan and packet-capture artifacts were not supplied.
 
 ## Inside the laboratory
@@ -93,7 +94,7 @@ The loopback dashboard has no enterprise authentication/RBAC or TLS. Findings
 are investigation leads, not proof of compromise. Risk is not attack probability.
 Case-linked alerts are immutable snapshots; current dispositions are separate.
 No production readiness, automatic containment or complete historical coverage
-is claimed. Original project code is MIT-licensed; applicable third-party notices remain separate. The reviewed release candidate is published privately on GitHub; public visibility and the v0.1.0 release remain owner approval gates.
+is claimed. Original project code is MIT-licensed; applicable third-party notices remain separate. The repository is public following explicit owner approval. The v0.1.0 release is gated on successful hosted validation of its final commit.
 
 ## Portfolio and reproducibility
 
@@ -106,5 +107,7 @@ is claimed. Original project code is MIT-licensed; applicable third-party notice
 - [Public release setup and owner checklist](docs/publication/public-release.md)
 
 AI assisted source implementation and documentation; Swayam personally performed
-the authorised VM, network-practical and analyst exercises. No hosted CI pass or
+the authorised VM, network-practical and analyst exercises. Hosted CI results distinguish Windows execution from Ubuntu platform skips; no
 unreviewed screenshot evidence is claimed.
+
+[Phase 7.7 publication acceptance](docs/publication/phase7-7-acceptance.md).

@@ -1,3 +1,16 @@
+# Public release status
+
+Explicit owner approval authorised public visibility and accepted the disclosed
+historical lab identifiers. The repository is publicly accessible, description/topics
+configured and Private Vulnerability Reporting verified enabled. Standard Windows
+and Ubuntu CI passed; exact final-tag verification is recorded in the GitHub release.
+No enterprise production readiness is claimed. Existing rc tags remain immutable.
+
+See [Phase 7.7 acceptance](docs/publication/phase7-7-acceptance.md) and
+[release setup/profile instructions](docs/publication/public-release.md).
+
+## Historical approval gate (preceding public authorisation)
+
 # Public release approval gate
 
 The owner-approved v0.1.0-rc.2 was published to the private repository
