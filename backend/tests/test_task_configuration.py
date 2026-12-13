@@ -34,7 +34,7 @@ class TaskConfigurationTests(unittest.TestCase):
             self.assertEqual(value('t:Principals/t:Principal/t:RunLevel'), 'HighestAvailable')
             self.assertTrue(value('t:Principals/t:Principal/t:UserId').startswith('S-1-'))
             arguments = value('t:Actions/t:Exec/t:Arguments')
-            self.assertIn('-CheckpointPath "' + str(Path(folder) / 'checkpoint.json') + '"', arguments)
+            self.assertIn('-CheckpointPath "' + str((Path(folder) / 'checkpoint.json').resolve()) + '"', arguments)
             self.assertIn(r'\\VBOXSVR\AEGIS-Transfer', arguments)
             self.assertNotIn('password', arguments.lower())
             self.assertIn('WindowsPowerShell', value('t:Actions/t:Exec/t:Command'))

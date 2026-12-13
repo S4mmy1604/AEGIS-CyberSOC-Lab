@@ -157,7 +157,7 @@ class AlertStoreTests(unittest.TestCase):
         self.assertEqual(store.complete_run(self.connection, run_id, [cloned], {})["duplicates"], 1)
         self.assertEqual(store.get_alert(self.connection, 1)["evidence"][0]["record_id"], 1)
         latest = store.get_run(self.connection, run_id)
-        self.assertEqual(latest["source_database"], str(clone))
+        self.assertEqual(latest["source_database"], str(clone.resolve()))
         self.assertEqual(latest["observations"][0]["finding"]["evidence"][0]["record_id"], 44)
 
     def test_invalid_risk_mapping_and_duplicate_evidence_refused(self):
