@@ -60,7 +60,7 @@ def main(argv=None):
                 result = {"schema_version": 1, "runs": store.list_runs(connection, args.limit)}
             else:
                 result = store.get_run(connection, args.id)
-        print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
+        print(json.dumps(result, ensure_ascii=True, indent=2, allow_nan=False))
         return 0
     except (OSError, ValueError, TypeError, sqlite3.Error) as exc:
         print(json.dumps({"schema_version": 1, "error": str(exc)}), file=sys.stderr)

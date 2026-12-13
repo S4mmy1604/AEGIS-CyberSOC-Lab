@@ -2,7 +2,10 @@
 
 import io
 import json
+import os
 import sqlite3
+import subprocess
+import sys
 import tempfile
 import unittest
 from contextlib import closing, redirect_stdout, redirect_stderr
@@ -96,6 +99,22 @@ class AlertCLITests(unittest.TestCase):
         _, runs, _ = self.query("runs")
         self.assertEqual(runs["runs"][0]["status"], "failed")
 
+    def test_interrupt_after_commit_preserves_completed_history_and_all_alerts(self):
+        complete = alert_store.complete_run
+
+        def interrupted(*args, **kwargs):
+            complete(*args, **kwargs)
+            raise KeyboardInterrupt
+
+        with patch.object(alert_store, "complete_run", side_effect=interrupted):
+            code, _, error = self.execute()
+        self.assertEqual(code, 130)
+        self.assertTrue(error["run_id"])
+        _, runs, _ = self.query("runs")
+        self.assertEqual(runs["runs"][0]["status"], "completed")
+        _, data, _ = self.query("list")
+        self.assertGreater(len(data["alerts"]), 0)
+
     def test_read_only_analysis_does_not_initialize_alert_store(self):
         code, data, _ = self.invoke(detect.main, ["run", "--events-db", str(self.source)])
         self.assertEqual(code, 0)
@@ -151,3 +170,18 @@ class AlertCLITests(unittest.TestCase):
             code, _, _ = self.invoke(alerts.main, ["--db", str(protected), "init"])
         self.assertEqual(code, 1)
         self.assertFalse(protected.exists())
+
+    def test_unicode_evidence_survives_ascii_console_pipes_and_persistent_storage(self):
+        with closing(sqlite3.connect(self.source)) as c:
+            import_events(c, windows_source(9, Computer="SYNTHETIC-端点", User="LAB\\例",
+                          Image="wevtutil.exe", CommandLine="wevtutil cl Security", Message="SYNTHETIC Unicode 記録"))
+        environment = dict(os.environ, PYTHONIOENCODING="ascii")
+        args = [sys.executable, "-B", "-m", "backend.app.detect", "run", "--events-db", str(self.source), "--alerts-db", str(self.store)]
+        detected = json.loads(subprocess.run(args, env=environment, capture_output=True, text=True, check=True, timeout=30).stdout)
+        self.assertTrue(any(e["original"].get("User") == "LAB\\例" for f in detected["findings"] for e in f["evidence"]))
+        listing = json.loads(subprocess.run([sys.executable, "-B", "-m", "backend.app.alerts", "--db", str(self.store),
+                            "list", "--hostname", "SYNTHETIC-端点"], env=environment, capture_output=True, text=True, check=True, timeout=30).stdout)
+        alert_id = listing["alerts"][0]["id"]
+        retrieved = json.loads(subprocess.run([sys.executable, "-B", "-m", "backend.app.alerts", "--db", str(self.store),
+                              "get", str(alert_id)], env=environment, capture_output=True, text=True, check=True, timeout=30).stdout)
+        self.assertEqual(retrieved["evidence"][0]["original"]["Message"], "SYNTHETIC Unicode 記録")

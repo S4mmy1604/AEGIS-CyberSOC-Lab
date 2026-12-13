@@ -38,6 +38,7 @@ def main(argv=None):
     execute.add_argument("--until")
     execute.add_argument("--max-events", type=int, default=100000)
     args = cli.parse_args(argv)
+    run_id = None
     try:
         config = load(args.config)
         if args.command == "rules":
@@ -63,19 +64,23 @@ def main(argv=None):
                     result["persistence"] = alert_store.complete_run(store, run_id, result["findings"], result["statistics"])
                 result["findings"] = [finding.to_dict() for finding in result["findings"]]
             except BaseException as exc:
-                if store is not None:
+                # An interrupt/output error after an atomic commit must not turn
+                # a completed execution into a failed or partially written one.
+                status = store.execute("SELECT status FROM detection_runs WHERE id=?", (run_id,)).fetchone() if store is not None else None
+                if status == ("running",):
                     alert_store.fail_run(store, run_id, type(exc).__name__ + ": " + str(exc),
                                          {"source": source_stats} if source_stats is not None else {})
                 raise
         result["config_sha256"] = digest(config)
         result["source_notices"] = notices
-        print(json.dumps(result, indent=2, ensure_ascii=False, allow_nan=False))
+        # JSON escapes preserve Unicode on Windows consoles/pipes with legacy encodings.
+        print(json.dumps(result, indent=2, ensure_ascii=True, allow_nan=False))
         return 0
     except KeyboardInterrupt:
-        print(json.dumps({"schema_version": 1, "error": "Detection interrupted; no partial alert commit"}), file=sys.stderr)
+        print(json.dumps({"schema_version": 1, "run_id": run_id, "error": "Detection interrupted; inspect execution history before rerunning"}), file=sys.stderr)
         return 130
     except Exception as exc:
-        print(json.dumps({"schema_version": 1, "error": str(exc)}), file=sys.stderr)
+        print(json.dumps({"schema_version": 1, "run_id": run_id, "error": str(exc)}), file=sys.stderr)
         return 1
 
 

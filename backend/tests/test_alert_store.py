@@ -148,6 +148,18 @@ class AlertStoreTests(unittest.TestCase):
         newer = run([windows(Image="wevtutil.exe", CommandLine="wevtutil cl Security", Warnings=["SYNTHETIC new parser notice"])], correlate=False)["findings"]
         self.assertEqual(self.execute(newer)[1]["duplicates"], 1)
 
+    def test_source_clone_with_different_row_id_retains_original_and_latest_locators(self):
+        self.execute()
+        candidate = self.candidates[0]
+        cloned = replace(candidate, evidence=(replace(candidate.evidence[0], record_id=44),))
+        clone = self.root / "synthetic-restored-copy.db"
+        run_id = store.start_run(self.connection, clone, self.config)
+        self.assertEqual(store.complete_run(self.connection, run_id, [cloned], {})["duplicates"], 1)
+        self.assertEqual(store.get_alert(self.connection, 1)["evidence"][0]["record_id"], 1)
+        latest = store.get_run(self.connection, run_id)
+        self.assertEqual(latest["source_database"], str(clone))
+        self.assertEqual(latest["observations"][0]["finding"]["evidence"][0]["record_id"], 44)
+
     def test_invalid_risk_mapping_and_duplicate_evidence_refused(self):
         candidate = self.candidates[0]
         invalid = [replace(candidate, techniques=("T0000",)), replace(candidate, risk_factors=(("bad", True),)),
