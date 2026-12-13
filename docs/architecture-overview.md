@@ -6,7 +6,7 @@ Original diagrams derived from the existing implementation. Arrows describe data
 
 ~~~mermaid
 flowchart LR
-Host[Windows HOST] --> Share[Completed-file shares]
+Host[Windows HOST] -->|hosts transfer folders| Share[Completed-file shares]
 Win[Windows VM] --> Share
 Kali[Kali VM] --> Share
 Share --> Collector[Host collector]
@@ -108,3 +108,8 @@ Review --> Public[Approved redacted public narrative]
 Synthetic[Labelled synthetic examples] --> Public
 ~~~
 
+
+The lifecycle diagram is a selected workflow, not the complete state machine.
+In-progress, false-positive and audited reopening transitions also exist. Case
+closure never automatically resolves linked alerts. Fingerprint uniqueness is
+enforced during transactional insertion, not a later cleanup operation.
